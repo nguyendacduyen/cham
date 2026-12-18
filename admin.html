@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản trị — Chạm Admin</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231C1410' stroke='%23D9942A' stroke-width='2'/%3E%3Cpath d='M16 6c2.5 4.5 6 7 6 11.5a6 6 0 1 1-12 0C10 13 13.5 10.5 16 6z' fill='%23B93122'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css?v=202604b" />
+</head>
+<body>
+  <!-- Login Gate -->
+  <section class="login-gate" id="loginGate">
+    <div class="login-card">
+      <div class="login-brand">
+        <span class="login-emblem" aria-hidden="true">🔥</span>
+        <div>
+          <h1>Chạm</h1>
+          <p>Bảng điều khiển quản trị cửa hàng</p>
+        </div>
+      </div>
+      <form id="loginForm" class="login-form">
+        <div class="field">
+          <label for="adminPasswordInput">Mật khẩu quản trị</label>
+          <input type="password" id="adminPasswordInput" placeholder="Nhập mật khẩu..." autocomplete="current-password" required />
+        </div>
+        <p class="error-msg hidden" id="loginError"></p>
+        <button type="submit" class="btn btn-primary btn-full" id="loginSubmitBtn">Đăng nhập quản trị</button>
+      </form>
+      <div class="login-footer">
+        <a href="/" class="link-muted">&larr; Quay lại trang bán hàng</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Admin Shell -->
+  <div class="admin-shell hidden" id="adminShell">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Menu quản trị">
+      <div class="sidebar-header">
+        <div>
+          <span class="sidebar-title">Chạm</span>
+          <span class="sidebar-sub">Admin CMS &amp; Đơn hàng</span>
+        </div>
+        <button type="button" class="icon-btn mobile-only" id="closeSidebarBtn" aria-label="Đóng menu">&times;</button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav">
+        <button type="button" class="nav-tab active" data-tab="dashboard">
+          <span>📊</span><span>Tổng quan</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="products">
+          <span>🥩</span><span>Sản phẩm &amp; Giá</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="orders">
+          <span>📦</span><span>Đơn hàng</span>
+          <span class="nav-pill hidden" id="newOrdersBadge">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="cart-promo">
+          <span>🛒</span><span>Giỏ hàng &amp; Khuyến mãi</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="content">
+          <span>✍️</span><span>Nội dung &amp; Bài viết</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="reviews-settings">
+          <span>⭐</span><span>Đánh giá &amp; Cài đặt</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/" target="_blank" rel="noopener" class="btn btn-outline-light btn-full btn-sm">Xem trang bán hàng &nearr;</a>
+        <button type="button" class="btn btn-ghost-light btn-full btn-sm" id="logoutBtn">Đăng xuất</button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn mobile-only" id="openSidebarBtn" aria-label="Mở menu">&#9776;</button>
+          <div>
+            <h2 id="topbarTitle">Tổng quan</h2>
+            <p class="save-status" id="saveStatus">Đã đồng bộ dữ liệu đám mây</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="refreshAllBtn">Làm mới</button>
+          <a href="/" target="_blank" rel="noopener" class="btn btn-secondary btn-sm desktop-only">Xem web &nearr;</a>
+          <button type="button" class="btn btn-primary btn-sm" id="savePublishBtn">
+            <span class="unsaved-dot hidden" id="unsavedDot"></span>
+            <span id="savePublishLabel">Lưu &amp; Xuất bản lên web</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <!-- Tab 1: Dashboard -->
+        <section class="tab-panel active" id="tab-dashboard">
+          <div class="kpi-grid" id="kpiGrid"></div>
+          <div class="card">
+            <div class="card-head">
+              <h3>Đơn hàng mới nhất</h3>
+              <button type="button" class="btn btn-secondary btn-sm" data-goto-tab="orders">Quản lý tất cả đơn &rarr;</button>
+            </div>
+            <div class="table-wrap" id="recentOrdersWrap"></div>
+          </div>
+          <div class="quick-links-grid">
+            <button type="button" class="quick-card" data-goto-tab="products">
+              <strong>Chỉnh giá &amp; món mới</strong>
+              <span>Thêm/sửa/xóa khô bò, khô gà, giá 250g/500g/1kg</span>
+            </button>
+            <button type="button" class="quick-card" data-goto-tab="cart-promo">
+              <strong>Chỉnh giỏ hàng &amp; mã giảm giá</strong>
+              <span>Cấu hình Freeship, phí ship, mã CHAM10 &amp; Flash Deal</span>
+            </button>
+            <button type="button" class="quick-card" data-goto-tab="content">
+              <strong>Sửa bài viết &amp; ảnh bìa</strong>
+              <span>Cập nhật tiêu đề Hero, Câu chuyện &amp; FAQ</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Tab 2: Products & Pricing -->
+        <section class="tab-panel" id="tab-products">
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <input type="search" id="productSearchInput" class="input" placeholder="Tìm tên sản phẩm..." />
+              <select id="productCategoryFilter" class="input select-sm">
+                <option value="all">Tất cả danh mục</option>
+                <option value="kho-bo">Khô Bò</option>
+                <option value="kho-ga">Khô Gà</option>
+                <option value="combo">Combo Quà Tặng</option>
+                <option value="gio-qua-tet">Giỏ Quà Tết</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="addProductBtn">+ Thêm sản phẩm mới</button>
+          </div>
+          <div class="admin-products-grid" id="adminProductsGrid"></div>
+        </section>
+
+        <!-- Tab 3: Orders -->
+        <section class="tab-panel" id="tab-orders">
+          <div class="toolbar">
+            <div class="order-status-tabs" id="orderStatusTabs">
+              <button type="button" class="pill-tab active" data-status="all">Tất cả</button>
+              <button type="button" class="pill-tab" data-status="new">Mới</button>
+              <button type="button" class="pill-tab" data-status="confirmed">Đã xác nhận</button>
+              <button type="button" class="pill-tab" data-status="shipping">Đang giao</button>
+              <button type="button" class="pill-tab" data-status="completed">Hoàn thành</button>
+              <button type="button" class="pill-tab" data-status="cancelled">Đã hủy</button>
+            </div>
+            <input type="search" id="orderSearchInput" class="input search-order" placeholder="Tìm mã đơn, tên, SĐT..." />
+          </div>
+          <div class="orders-list" id="ordersList"></div>
+        </section>
+
+        <!-- Tab 4: Cart & Promo Rules -->
+        <section class="tab-panel" id="tab-cart-promo">
+          <div class="two-col-grid">
+            <div class="card">
+              <h3>Cấu hình Giỏ hàng &amp; Mã giảm giá</h3>
+              <p class="card-sub">Thay đổi áp dụng ngay cho toàn bộ khách mua trên trang chủ sau khi bấm Lưu &amp; Xuất bản.</p>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="cfgFreeship">Ngưỡng Freeship (VNĐ)</label>
+                  <input type="number" id="cfgFreeship" class="input" min="0" step="1000" />
+                </div>
+                <div class="field">
+                  <label for="cfgShipFee">Phí vận chuyển mặc định (VNĐ)</label>
+                  <input type="number" id="cfgShipFee" class="input" min="0" step="1000" />
+                </div>
+                <div class="field">
+                  <label for="cfgPromoCode">Mã giảm giá (Coupon)</label>
+                  <input type="text" id="cfgPromoCode" class="input" placeholder="CHAM10" />
+                </div>
+                <div class="field">
+                  <label for="cfgPromoPercent">Mức giảm (%)</label>
+                  <input type="number" id="cfgPromoPercent" class="input" min="0" max="90" />
+                </div>
+                <div class="field full">
+                  <label for="cfgAnnBadge">Nhãn thanh khuyến mãi đầu trang</label>
+                  <input type="text" id="cfgAnnBadge" class="input" />
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Flash Deal Combo nổi bật</h3>
+              <p class="card-sub">Chọn Combo hiển thị ở khối ưu đãi đặc biệt trên trang chủ.</p>
+              <div class="form-grid">
+                <div class="field full">
+                  <label for="cfgFeaturedCombo">Sản phẩm nổi bật</label>
+                  <select id="cfgFeaturedCombo" class="input"></select>
+                </div>
+                <div class="field full">
+                  <label for="cfgFeaturedVariant">Phân loại trọng lượng mặc định</label>
+                  <select id="cfgFeaturedVariant" class="input"></select>
+                </div>
+                <div class="field full">
+                  <label for="cfgComboHighlights">4 dòng điểm nhấn (mỗi dòng 1 ý)</label>
+                  <textarea id="cfgComboHighlights" class="input" rows="5"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 5: Content & Editorial -->
+        <section class="tab-panel" id="tab-content">
+          <div class="card">
+            <h3>Hero Banner đầu trang</h3>
+            <div class="form-grid">
+              <div class="field full">
+                <label for="heroEyebrowInput">Dòng chữ nhỏ (Eyebrow)</label>
+                <input type="text" id="heroEyebrowInput" class="input" />
+              </div>
+              <div class="field full">
+                <label>Hình ảnh Hero Banner</label>
+                <div class="img-uploader" id="heroImageUploader">
+                  <div class="uploader-preview-box banner is-empty">
+                    <img id="heroImagePreview" class="uploader-preview banner" alt="Xem trước ảnh Hero" />
+                    <span class="uploader-placeholder" aria-hidden="true"><span>📷</span><span>Chưa có ảnh</span></span>
+                  </div>
+                  <div class="uploader-meta">
+                    <label for="heroImageFile" class="btn btn-primary btn-sm upload-pick-btn">
+                      <span>📷 Chọn ảnh từ máy / điện thoại</span>
+                    </label>
+                    <input type="file" id="heroImageFile" class="sr-only-file" accept="image/*" />
+                    <p class="upload-hint">Hỗ trợ JPG, PNG, WebP • Tự động tối ưu dung lượng • Có thể kéo thả ảnh vào đây</p>
+                    <p class="upload-status" id="heroImageUploadStatus"></p>
+                  </div>
+                </div>
+                <details class="url-fallback-box" id="heroImageUrlDetails">
+                  <summary>Hoặc dán link ảnh có sẵn (tùy chọn)</summary>
+                  <input type="text" id="heroImageInput" class="input" placeholder="https://... hoặc /media/..." />
+                </details>
+              </div>
+              <div class="field full">
+                <label for="heroTitleInput">Tiêu đề chính (hỗ trợ thẻ &lt;em&gt;...&lt;/em&gt; để tô đỏ)</label>
+                <input type="text" id="heroTitleInput" class="input" />
+              </div>
+              <div class="field full">
+                <label for="heroDescInput">Mô tả dưới tiêu đề Hero</label>
+                <textarea id="heroDescInput" class="input" rows="3"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Câu chuyện thương hiệu &amp; 3 bước chế tác</h3>
+            <div class="form-grid">
+              <div class="field full">
+                <label for="storyTitleInput">Tiêu đề Câu chuyện</label>
+                <input type="text" id="storyTitleInput" class="input" />
+              </div>
+              <div class="field full">
+                <label>Hình ảnh Câu chuyện thương hiệu</label>
+                <div class="img-uploader" id="storyImageUploader">
+                  <div class="uploader-preview-box banner is-empty">
+                    <img id="storyImagePreview" class="uploader-preview banner" alt="Xem trước ảnh Câu chuyện" />
+                    <span class="uploader-placeholder" aria-hidden="true"><span>📷</span><span>Chưa có ảnh</span></span>
+                  </div>
+                  <div class="uploader-meta">
+                    <label for="storyImageFile" class="btn btn-primary btn-sm upload-pick-btn">
+                      <span>📷 Chọn ảnh từ máy / điện thoại</span>
+                    </label>
+                    <input type="file" id="storyImageFile" class="sr-only-file" accept="image/*" />
+                    <p class="upload-hint">Hỗ trợ JPG, PNG, WebP • Tự động tối ưu dung lượng • Có thể kéo thả ảnh vào đây</p>
+                    <p class="upload-status" id="storyImageUploadStatus"></p>
+                  </div>
+                </div>
+                <details class="url-fallback-box" id="storyImageUrlDetails">
+                  <summary>Hoặc dán link ảnh có sẵn (tùy chọn)</summary>
+                  <input type="text" id="storyImageInput" class="input" placeholder="https://... hoặc /media/..." />
+                </details>
+              </div>
+              <div class="field full">
+                <label for="storyLeadInput">Đoạn giới thiệu</label>
+                <textarea id="storyLeadInput" class="input" rows="3"></textarea>
+              </div>
+              <div class="field">
+                <label for="storyQuoteInput">Câu trích dẫn nổi bật</label>
+                <textarea id="storyQuoteInput" class="input" rows="2"></textarea>
+              </div>
+              <div class="field">
+                <label for="storyQuoteAuthorInput">Tác giả trích dẫn</label>
+                <input type="text" id="storyQuoteAuthorInput" class="input" />
+              </div>
+            </div>
+            <div class="steps-editor" id="storyStepsEditor"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Câu hỏi thường gặp (FAQ)</h3>
+              <button type="button" class="btn btn-secondary btn-sm" id="addFaqBtn">+ Thêm câu hỏi</button>
+            </div>
+            <div class="faq-editor-list" id="faqEditorList"></div>
+          </div>
+        </section>
+
+        <!-- Tab 6: Reviews & Store Settings -->
+        <section class="tab-panel" id="tab-reviews-settings">
+          <div class="card">
+            <div class="card-head">
+              <h3>Đánh giá khách hàng</h3>
+              <button type="button" class="btn btn-primary btn-sm" id="addReviewBtn">+ Thêm đánh giá</button>
+            </div>
+            <div class="reviews-admin-list" id="reviewsAdminList"></div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <h3>Thông tin cửa hàng &amp; Liên hệ</h3>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="setBrandName">Tên thương hiệu</label>
+                  <input type="text" id="setBrandName" class="input" />
+                </div>
+                <div class="field">
+                  <label for="setTagline">Tagline</label>
+                  <input type="text" id="setTagline" class="input" />
+                </div>
+                <div class="field">
+                  <label for="setHotlineDisplay">Hotline hiển thị</label>
+                  <input type="text" id="setHotlineDisplay" class="input" />
+                </div>
+                <div class="field">
+                  <label for="setEmail">Email</label>
+                  <input type="email" id="setEmail" class="input" />
+                </div>
+                <div class="field full">
+                  <label for="setAddress">Địa chỉ xưởng / cửa hàng</label>
+                  <input type="text" id="setAddress" class="input" />
+                </div>
+                <div class="field full">
+                  <label for="setHours">Giờ mở cửa</label>
+                  <input type="text" id="setHours" class="input" />
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Sao lưu &amp; Khôi phục dữ liệu</h3>
+              <p class="card-sub">Xuất toàn bộ cấu hình sản phẩm, giá, bài viết ra file JSON hoặc nhập lại khi cần.</p>
+              <div class="backup-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="exportJsonBtn">Tải xuống file JSON sao lưu</button>
+                <label class="btn btn-secondary btn-sm file-btn">
+                  Nhập từ file JSON
+                  <input type="file" id="importJsonInput" accept="application/json" hidden />
+                </label>
+                <button type="button" class="btn btn-danger-outline btn-sm" id="resetDefaultBtn">Khôi phục dữ liệu mặc định</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Product Edit Modal -->
+  <div class="modal-backdrop" id="productModalBackdrop" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
+      <div class="modal-head">
+        <h3 id="productModalTitle">Chỉnh sửa sản phẩm</h3>
+        <button type="button" class="icon-btn" id="closeProductModalBtn" aria-label="Đóng">&times;</button>
+      </div>
+      <form id="productEditForm" class="modal-body">
+        <div class="form-grid">
+          <div class="field">
+            <label for="prodName">Tên sản phẩm *</label>
+            <input type="text" id="prodName" class="input" required />
+          </div>
+          <div class="field">
+            <label for="prodCategory">Danh mục</label>
+            <select id="prodCategory" class="input">
+              <option value="kho-bo">Khô Bò</option>
+              <option value="kho-ga">Khô Gà</option>
+              <option value="combo">Combo Quà Tặng</option>
+              <option value="gio-qua-tet">Giỏ Quà Tết</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="prodBadge">Nhãn nổi bật (Badge)</label>
+            <input type="text" id="prodBadge" class="input" placeholder="VD: Bán chạy #1" />
+          </div>
+          <div class="field" id="prodSpicyField">
+            <label for="prodSpicy">Độ cay (1–3)</label>
+            <select id="prodSpicy" class="input">
+              <option value="0">0 — Không cay (Quà Tết / Đồ ngọt)</option>
+              <option value="1">1 — Cay nhẹ</option>
+              <option value="2">2 — Cay vừa</option>
+              <option value="3">3 — Cay nồng</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="prodRating">Đánh giá (sao)</label>
+            <input type="number" id="prodRating" class="input" min="1" max="5" step="0.1" />
+          </div>
+          <div class="field">
+            <label for="prodSold">Số lượng đã bán</label>
+            <input type="number" id="prodSold" class="input" min="0" />
+          </div>
+          <div class="field full">
+            <label>Hình ảnh sản phẩm *</label>
+            <div class="img-uploader" id="prodImageUploader">
+              <div class="uploader-preview-box is-empty">
+                <img id="prodImagePreview" class="uploader-preview" alt="Xem trước ảnh sản phẩm" />
+                <span class="uploader-placeholder" aria-hidden="true"><span>📷</span><span>Chưa có ảnh</span></span>
+              </div>
+              <div class="uploader-meta">
+                <label for="prodImageFile" class="btn btn-primary btn-sm upload-pick-btn">
+                  <span>📷 Chọn ảnh từ máy / điện thoại</span>
+                </label>
+                <input type="file" id="prodImageFile" class="sr-only-file" accept="image/*" />
+                <p class="upload-hint">Hỗ trợ JPG, PNG, WebP • Tự động tối ưu dung lượng • Có thể kéo thả ảnh vào đây</p>
+                <p class="upload-status" id="prodImageUploadStatus"></p>
+              </div>
+            </div>
+            <details class="url-fallback-box" id="prodImageUrlDetails">
+              <summary>Hoặc dán link ảnh có sẵn (tùy chọn)</summary>
+              <input type="text" id="prodImage" class="input" placeholder="https://... hoặc /media/..." />
+            </details>
+          </div>
+          <div class="field full">
+            <label for="prodDesc">Mô tả ngắn *</label>
+            <textarea id="prodDesc" class="input" rows="2" required></textarea>
+          </div>
+          <div class="field full">
+            <label for="prodIngredients">Thành phần nguyên liệu</label>
+            <textarea id="prodIngredients" class="input" rows="2"></textarea>
+          </div>
+          <div class="field full">
+            <label class="checkbox-row">
+              <input type="checkbox" id="prodInStock" checked />
+              <span>Đang còn hàng (bỏ chọn sẽ hiện "Tạm hết hàng" trên web)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="variants-section">
+          <div class="card-head">
+            <h4>Phân loại trọng lượng &amp; Giá (VNĐ)</h4>
+            <button type="button" class="btn btn-secondary btn-sm" id="addVariantRowBtn">+ Thêm mức gram</button>
+          </div>
+          <p class="card-sub" style="margin-bottom:10px;">Nhãn <strong>-X%</strong> trên web tự động tính từ <strong>Giá gốc (gạch ngang)</strong> và <strong>Giá bán</strong>. Nhập <code>0</code> ở Giá gốc nếu không muốn hiện giảm giá.</p>
+          <div id="variantsEditorList" class="variants-list"></div>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="cancelProductModalBtn">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu sản phẩm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Review Edit Modal -->
+  <div class="modal-backdrop" id="reviewModalBackdrop" aria-hidden="true">
+    <div class="modal-dialog modal-sm" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle">
+      <div class="modal-head">
+        <h3 id="reviewModalTitle">Chỉnh sửa đánh giá</h3>
+        <button type="button" class="icon-btn" id="closeReviewModalBtn" aria-label="Đóng">&times;</button>
+      </div>
+      <form id="reviewEditForm" class="modal-body">
+        <div class="form-grid">
+          <div class="field">
+            <label for="revAuthor">Tên khách hàng *</label>
+            <input type="text" id="revAuthor" class="input" required />
+          </div>
+          <div class="field">
+            <label for="revLocation">Khu vực</label>
+            <input type="text" id="revLocation" class="input" placeholder="Quận 7, TP.HCM" />
+          </div>
+          <div class="field">
+            <label for="revRating">Số sao (1–5)</label>
+            <select id="revRating" class="input">
+              <option value="5">5 sao</option>
+              <option value="4">4 sao</option>
+              <option value="3">3 sao</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="revDate">Thời gian</label>
+            <input type="text" id="revDate" class="input" placeholder="Hôm nay" />
+          </div>
+          <div class="field full">
+            <label for="revProduct">Sản phẩm đã mua</label>
+            <input type="text" id="revProduct" class="input" placeholder="Khô Bò Miếng Mềm Cay (500g)" />
+          </div>
+          <div class="field full">
+            <label for="revComment">Nội dung nhận xét *</label>
+            <textarea id="revComment" class="input" rows="3" required></textarea>
+          </div>
+          <div class="field full">
+            <label class="checkbox-row">
+              <input type="checkbox" id="revVerified" checked />
+              <span>Hiển thị nhãn "✓ Đã mua hàng"</span>
+            </label>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="cancelReviewModalBtn">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu đánh giá</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="adminToastContainer" aria-live="polite"></div>
+  <script src="admin.js?v=202604b"></script>
+</body>
+</html>

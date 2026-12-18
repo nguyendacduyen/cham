@@ -1,0 +1,380 @@
+{
+  "brand": "Chạm",
+  "tagline": "Nghệ thuật Khô Bò & Khô Gà Thủ Công",
+  "currency": "VND",
+  "heroImage": "https://images.pexels.com/photos/16571601/pexels-photo-16571601/free-photo-of-top-view-of-meat-and-chili.jpeg?auto=compress&cs=tinysrgb&w=1600",
+  "storyImage": "https://images.pexels.com/photos/32281630/pexels-photo-32281630/free-photo-of-assorted-spices-in-black-bowls-flat-lay.jpeg?auto=compress&cs=tinysrgb&w=1200",
+  "storyImageSecondary": "https://images.pexels.com/photos/36453286/pexels-photo-36453286/free-photo-of-indonesian-spicy-chili-oil-with-garlic.jpeg?auto=compress&cs=tinysrgb&w=1200",
+  "comboImage": "https://images.pexels.com/photos/18545156/pexels-photo-18545156/free-photo-of-food-on-a-cutting-board-in-a-rustic-room.jpeg?auto=compress&cs=tinysrgb&w=1200",
+  "settings": {
+    "brandName": "Chạm",
+    "tagline": "Khô Bò & Khô Gà Thủ Công",
+    "hotlineDisplay": "0325 331 020",
+    "hotlineTel": "0325331020",
+    "email": "hello@chamfood.vn",
+    "address": "68 Thảo Điền, TP. Thủ Đức, TP. Hồ Chí Minh",
+    "hours": "08:00 – 21:30 (Tất cả các ngày)",
+    "announcementBadge": "Ưu đãi hôm nay",
+    "freeshipThreshold": 300000,
+    "shippingFee": 30000,
+    "promoCode": "CHAM10",
+    "promoDiscountPercent": 10,
+    "featuredComboId": "combo-tiet-kiem",
+    "featuredComboVariantIdx": 1,
+    "comboHighlights": [
+      "500g Khô Bò Miếng Mềm Cay Thượng Hạng",
+      "500g Khô Gà Lá Chanh Truyền Thống",
+      "Tặng kèm gói sốt tắc ớt thủ công đặc biệt",
+      "Túi zip bạc hút chân không • Freeship toàn quốc"
+    ]
+  },
+  "hero": {
+    "eyebrow": "Nghệ thuật ẩm thực thủ công Việt Nam",
+    "titleHtml": "Đậm vị <em>Khô Bò &amp; Khô Gà</em> chế tác từ tâm người nghệ nhân",
+    "desc": "Từng thớ thịt bò thăn và ức gà tươi tuyển chọn mỗi sáng, tẩm ướp thảo mộc gia truyền suốt 12 giờ rồi sấy chậm thủ công — giữ trọn vị ngọt tự nhiên, thơm nồng lá chanh và cay dịu nơi đầu lưỡi.",
+    "image": "https://images.pexels.com/photos/16571601/pexels-photo-16571601/free-photo-of-top-view-of-meat-and-chili.jpeg?auto=compress&cs=tinysrgb&w=1600"
+  },
+  "story": {
+    "kicker": "Câu chuyện Chạm",
+    "title": "Khi món ăn vặt trở thành tác phẩm thủ công",
+    "lead": "Khởi nguồn từ căn bếp gia đình yêu vị cay nồng của sả ớt và hương thơm thanh mát của lá chanh Việt, Chạm nâng tầm khô bò và khô gà truyền thống thành trải nghiệm ẩm thực chỉn chu từ nguyên liệu đến bao bì.",
+    "quote": "“Một mẻ khô ngon không nằm ở sự vội vã — mà ở sự kiên nhẫn lắng nghe từng thớ thịt thấm đẫm hương sả, ớt và nắng gió.”",
+    "quoteAuthor": "— Nhà sáng lập Chạm",
+    "image": "https://images.pexels.com/photos/32281630/pexels-photo-32281630/free-photo-of-assorted-spices-in-black-bowls-flat-lay.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    "steps": [
+      {
+        "num": "01",
+        "title": "Tuyển chọn thịt tươi mỗi sáng",
+        "desc": "Chỉ chọn phần thịt thăn bò ít gân và ức gà tươi loại 1 có chứng nhận vệ sinh an toàn thực phẩm, sơ chế ngay trong ngày."
+      },
+      {
+        "num": "02",
+        "title": "Tẩm ướp thảo mộc suốt 12 giờ",
+        "desc": "Phối trộn thủ công ngũ vị hương, mật ong, tỏi Lý Sơn, sả băm và ớt hiểm theo tỷ lệ riêng để gia vị thấm sâu từng thớ thịt."
+      },
+      {
+        "num": "03",
+        "title": "Sấy chậm nhiệt độ chuẩn & đóng gói sạch",
+        "desc": "Sấy đối lưu chậm giúp khô bò giữ độ mềm dẻo ngọt thịt, khô gà giòn tan ráo dầu, sau đó đóng túi zip hút chân không ngay khi còn thơm."
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Cách bảo quản Khô Bò & Khô Gà để giữ trọn độ ngon?",
+      "a": "Sản phẩm Chạm được đóng túi zip/hũ kín chuẩn sạch. Bạn chỉ cần kéo kín miệng túi sau mỗi lần dùng, để nơi khô ráo thoáng mát, tránh ánh nắng trực tiếp. Với khô bò miếng mềm, bạn có thể bảo quản ngăn mát tủ lạnh để giữ vị ngọt lâu hơn."
+    },
+    {
+      "q": "Hạn sử dụng sản phẩm là bao lâu? Có chất bảo quản không?",
+      "a": "100% sản phẩm Chạm không dùng chất bảo quản, không phẩm màu công nghiệp. Do sản xuất mới mỗi ngày và sấy đạt chuẩn độ ẩm, hạn sử dụng là 3 tháng kể từ ngày sản xuất (ngon nhất trong 30 ngày đầu sau khi mở túi)."
+    },
+    {
+      "q": "Thời gian giao hàng và phí vận chuyển như thế nào?",
+      "a": "Nội thành TP.HCM & Hà Nội giao hỏa tốc 2–4 giờ hoặc trong ngày. Các tỉnh thành khác giao nhanh 2–3 ngày làm việc. Phí ship đồng giá 30.000đ và MIỄN PHÍ VẬN CHUYỂN cho đơn hàng từ 300.000đ trở lên."
+    },
+    {
+      "q": "Chính sách kiểm tra hàng và đổi trả tại Chạm?",
+      "a": "Khách hàng được quyền đồng kiểm khi nhận hàng. Chạm cam kết hoàn tiền 100% hoặc 1 đổi 1 miễn phí trong vòng 7 ngày nếu sản phẩm có lỗi từ nhà sản xuất, bao bì rách hở hoặc không đúng mô tả."
+    },
+    {
+      "q": "Chạm có nhận gói quà tặng doanh nghiệp & dịp lễ không?",
+      "a": "Có! Chúng tôi có sẵn các Set Hộp Quà Nghệ Nhân thiết kế sang trọng, hỗ trợ in thiệp chúc mừng miễn phí và chiết khấu hấp dẫn cho đơn hàng quà tặng số lượng lớn."
+    }
+  ],
+  "products": [
+    {
+      "id": "kho-bo-mieng-mem",
+      "name": "Khô Bò Miếng Mềm Cay",
+      "category": "kho-bo",
+      "badge": "Bán chạy #1",
+      "spicyLevel": 2,
+      "inStock": true,
+      "shortDesc": "100% thịt bắp bò tươi cắt miếng bản to, ướp sả ớt ngũ vị qua đêm và sấy dẻo giữ trọn độ mềm ngọt tự nhiên.",
+      "ingredients": "Thịt bắp bò tươi (100%), sả tươi, tỏi Lý Sơn, ớt xiêm đỏ, ngũ vị hương, mật mía, nước mắm cốt.",
+      "image": "https://images.pexels.com/photos/8250275/pexels-photo-8250275.jpeg?auto=compress&cs=tinysrgb&w=900",
+      "variants": [
+        { "weight": "250g", "price": 215000, "originalPrice": 245000 },
+        { "weight": "500g", "price": 415000, "originalPrice": 475000 },
+        { "weight": "1kg", "price": 790000, "originalPrice": 920000 }
+      ],
+      "rating": 4.9,
+      "soldCount": 1480
+    },
+    {
+      "id": "kho-bo-soi-xe-tay",
+      "name": "Khô Bò Sợi Xé Tay",
+      "category": "kho-bo",
+      "badge": "Thủ công",
+      "spicyLevel": 2,
+      "inStock": true,
+      "shortDesc": "Từng thớ bò thăn xé tay tỉ mỉ, sợi dài bông mềm, thấm đẫm sốt sả gừng cay dịu, vắt thêm tắc cực bắt miệng.",
+      "ingredients": "Thịt thăn bò tươi (100%), gừng non, sả băm, ớt bột Hàn Quốc, tiêu đen Phú Quốc, đường thốt nốt.",
+      "image": "https://images.pexels.com/photos/32567880/pexels-photo-32567880/free-photo-of-delicious-south-african-biltong-snack.jpeg?auto=compress&cs=tinysrgb&w=900",
+      "variants": [
+        { "weight": "250g", "price": 195000, "originalPrice": 225000 },
+        { "weight": "500g", "price": 375000, "originalPrice": 430000 },
+        { "weight": "1kg", "price": 720000, "originalPrice": 840000 }
+      ],
+      "rating": 4.9,
+      "soldCount": 1120
+    },
+    {
+      "id": "kho-bo-vien-truyen-thong",
+      "name": "Khô Bò Viên Truyền Thống",
+      "category": "kho-bo",
+      "badge": "Đậm vị",
+      "spicyLevel": 2,
+      "inStock": true,
+      "shortDesc": "Thịt đùi bò thái khối vuông vức vừa ăn, sấy chậm 8 giờ cho bề ngoài săn chắc, bên trong dai mềm thơm nức.",
+      "ingredients": "Thịt đùi bò tươi (100%), thảo quả, hoa hồi, quế thanh, ớt hiểm, tỏi phi, mật ong rừng.",
+      "image": "https://images.pexels.com/photos/7140429/pexels-photo-7140429.jpeg?auto=compress&cs=tinysrgb&w=900",
+      "variants": [
+        { "weight": "250g", "price": 225000, "originalPrice": 255000 },
+        { "weight": "500g", "price": 435000, "originalPrice": 495000 },
+        { "weight": "1kg", "price": 830000, "originalPrice": 960000 }
+      ],
+      "rating": 4.8,
+      "soldCount": 760
+    },
+    {
+      "id": "kho-bo-que-say-gion",
+      "name": "Khô Bò Que Sấy Giòn",
+      "category": "kho-bo",
+      "badge": "Mới ra mắt",
+      "spicyLevel": 3,
+      "inStock": true,
+      "shortDesc": "Khô bò cắt thanh dài kiểu artisan, sấy khô giòn rụm kèm mè rang và ớt mảnh cay tê, cực hợp nhâm nhi cuối tuần.",
+      "ingredients": "Thịt bò tươi nguyên khối (100%), mè trắng rang, ớt khô nguyên trái, sả, tiêu xanh, dầu điều.",
+      "image": "https://images.pexels.com/photos/28902897/pexels-photo-28902897/free-photo-of-delicious-grilled-meat-skewers-on-wooden-stand.jpeg?auto=compress&cs=tinysrgb&w=900",
+      "variants": [
+        { "weight": "250g", "price": 205000, "originalPrice": 235000 },
+        { "weight": "500g", "price": 395000, "originalPrice": 450000 },
+        { "weight": "1kg", "price": 760000, "originalPrice": 880000 }
+      ],
+      "rating": 4.8,
+      "soldCount": 540
+    },
+    {
+      "id": "kho-ga-la-chanh",
+      "name": "Khô Gà Lá Chanh Truyền Thống",
+      "category": "kho-ga",
+      "badge": "Quốc dân",
+      "spicyLevel": 1,
+      "inStock": true,
+      "shortDesc": "Ức gà ta tươi xé sợi vàng ươm, sấy giòn cùng lá chanh Bắc thái sợi thơm lừng, vị mặn ngọt hài hòa dễ ăn.",
+      "ingredients": "Ức gà tươi chọn lọc (100%), lá chanh tươi sấy giòn, ớt trái sấy, sả, tỏi, nước mắm nhĩ, mật mía.",
+      "image": "https://images.pexels.com/photos/37052506/pexels-photo-37052506/free-photo-of-indonesian-shredded-chicken-dish-close-up.jpeg?auto=compress&cs=tinysrgb&w=900",
+      "variants": [
+        { "weight": "250g", "price": 79000, "originalPrice": 95000 },
+        { "weight": "500g", "price": 149000, "originalPrice": 180000 },
+        { "weight": "1kg", "price": 285000, "originalPrice": 350000 }
+      ],
+      "rating": 4.9,
+      "soldCount": 2350
+    },
+    {
+      "id": "kho-ga-bo-toi",
+      "name": "Khô Gà Bơ Tỏi Giòn Rụm",
+      "category": "kho-ga",
+      "badge": "Yêu thích",
+      "spicyLevel": 1,
+      "inStock": true,
+      "shortDesc": "Sợi gà giòn xốp áo đều bơ lạt béo thơm và tỏi Lý Sơn phi vàng giòn tan, không ngấy dầu, ăn là ghiền.",
+      "ingredients": "Ức gà tươi (100%), bơ lạt Anchor, tỏi lát phi vàng giòn, ớt bột dịu, mật ong, muối hồng.",
+      "image": "https://images.pexels.com/photos/33254639/pexels-photo-33254639/free-photo-of-close-up-of-crispy-fried-chicken-on-plate.jpeg?auto=compress&cs=tinysrgb&w=900",
+      "variants": [
+        { "weight": "250g", "price": 89000, "originalPrice": 105000 },
+        { "weight": "500g", "price": 169000, "originalPrice": 199000 },
+        { "weight": "1kg", "price": 320000, "originalPrice": 385000 }
+      ],
+      "rating": 4.9,
+      "soldCount": 1890
+    },
+    {
+      "id": "kho-ga-cay-ot-hiem",
+      "name": "Khô Gà Cay Nồng Ớt Hiểm",
+      "category": "kho-ga",
+      "badge": "Siêu cay",
+      "spicyLevel": 3,
+      "inStock": true,
+      "shortDesc": "Dành riêng cho tín đồ ăn cay với sốt ớt hiểm giã tay và tiêu sọ rang thơm, sợi gà đỏ au cay nồng kích thích.",
+      "ingredients": "Ức gà tươi (100%), ớt hiểm đỏ sấy nguyên trái, ớt bột, tiêu sọ, sả băm, tỏi, lá chanh.",
+      "image": "https://images.pexels.com/photos/6368740/pexels-photo-6368740.jpeg?auto=compress&cs=tinysrgb&w=900",
+      "variants": [
+        { "weight": "250g", "price": 85000, "originalPrice": 99000 },
+        { "weight": "500g", "price": 159000, "originalPrice": 189000 },
+        { "weight": "1kg", "price": 299000, "originalPrice": 360000 }
+      ],
+      "rating": 4.8,
+      "soldCount": 980
+    },
+    {
+      "id": "combo-tiet-kiem",
+      "name": "Combo Khô Bò + Khô Gà Tiết Kiệm",
+      "category": "combo",
+      "badge": "Tiết kiệm 21%",
+      "spicyLevel": 2,
+      "inStock": true,
+      "shortDesc": "Bộ đôi bán chạy nhất gồm Khô Bò Miếng Mềm Cay và Khô Gà Lá Chanh đóng túi zip bạc hút chân không tiện lợi.",
+      "ingredients": "Khô Bò Miếng Mềm Cay + Khô Gà Lá Chanh Truyền Thống (tặng kèm gói sốt tắc ớt thủ công).",
+      "image": "https://images.pexels.com/photos/18545156/pexels-photo-18545156/free-photo-of-food-on-a-cutting-board-in-a-rustic-room.jpeg?auto=compress&cs=tinysrgb&w=900",
+      "variants": [
+        { "weight": "500g", "price": 269000, "originalPrice": 340000 },
+        { "weight": "1kg", "price": 519000, "originalPrice": 655000 },
+        { "weight": "1.5kg", "price": 669000, "originalPrice": 835000 }
+      ],
+      "rating": 5.0,
+      "soldCount": 1640
+    },
+    {
+      "id": "hop-qua-cham",
+      "name": "Hộp Quà Thủ Công Chạm",
+      "category": "combo",
+      "badge": "Quà biếu sang trọng",
+      "spicyLevel": 2,
+      "inStock": true,
+      "shortDesc": "Hộp cứng ép kim thiết kế nghệ thuật kèm túi xách và thiệp chúc, tuyển chọn đủ vị khô bò & khô gà thượng hạng.",
+      "ingredients": "Mix Khô Bò Miếng, Khô Bò Sợi, Khô Gà Lá Chanh, Khô Gà Bơ Tỏi trong hũ nắp thiếc sang trọng.",
+      "image": "https://images.pexels.com/photos/17878238/pexels-photo-17878238/free-photo-of-can-box-and-cup-in-basket.jpeg?auto=compress&cs=tinysrgb&w=900",
+      "variants": [
+        { "weight": "Set 500g", "price": 349000, "originalPrice": 420000 },
+        { "weight": "Set 1kg", "price": 629000, "originalPrice": 760000 }
+      ],
+      "rating": 5.0,
+      "soldCount": 620
+    },
+    {
+      "id": "gio-qua-tet-do-nhung",
+      "name": "Set Quà Tết Hồng Phát (Tone Đỏ Nhung)",
+      "category": "gio-qua-tet",
+      "badge": "Tết 2026",
+      "spicyLevel": 0,
+      "inStock": true,
+      "shortDesc": "Giỏ mây đan quai tròn viền đen phối hoa đỏ nhung, lá mạ vàng & quạt giấy sang trọng — đầy đủ vang mật ong, sô-cô-la, bánh thiếc ngôi sao, nho khô, cà phê & hạt dinh dưỡng.",
+      "ingredients": "Rượu vang Auremiel White (Honey Wine), Sô-cô-la trái tim Ailisha, Hộp bánh thiếc ngôi sao Romantic Flower, Hũ hạt dinh dưỡng Organic Natural Seeds, Nho khô Sandra Raisins, Cà phê Aurea Café, Hộp bánh Wishes & giỏ mây hoa đỏ.",
+      "image": "/images/tet-do.jpg",
+      "variants": [
+        { "weight": "Set Tiêu Chuẩn", "price": 650000, "originalPrice": 780000 },
+        { "weight": "Set Cao Cấp (Túi & Thiệp)", "price": 750000, "originalPrice": 890000 }
+      ],
+      "rating": 5.0,
+      "soldCount": 410
+    },
+    {
+      "id": "gio-qua-tet-xanh-hoang-gia",
+      "name": "Set Quà Tết An Khang (Tone Xanh Hoàng Gia)",
+      "category": "gio-qua-tet",
+      "badge": "Bán chạy Tết",
+      "spicyLevel": 0,
+      "inStock": true,
+      "shortDesc": "Giỏ mây đan quai tròn viền đen phối hoa xanh dương – trắng – vàng kem tinh tế, sang trọng — món quà biếu đối tác, cấp trên và gia đình dịp Tết.",
+      "ingredients": "Rượu vang Auremiel White (Honey Wine), Sô-cô-la trái tim Ailisha, Hộp bánh thiếc ngôi sao Romantic Flower tông xanh, Hũ hạt dinh dưỡng Organic Natural Seeds, Hộp cà phê & bánh kẹo Wishes tông xanh hoàng gia, giỏ mây hoa xanh kem.",
+      "image": "/images/tet-xanh.jpg",
+      "variants": [
+        { "weight": "Set Tiêu Chuẩn", "price": 650000, "originalPrice": 780000 },
+        { "weight": "Set Cao Cấp (Túi & Thiệp)", "price": 750000, "originalPrice": 890000 }
+      ],
+      "rating": 5.0,
+      "soldCount": 295
+    },
+    {
+      "id": "gio-qua-tet-hoang-kim",
+      "name": "Set Quà Tết Phú Quý (Tone Vàng Hoàng Kim)",
+      "category": "gio-qua-tet",
+      "badge": "Quà biếu VIP",
+      "spicyLevel": 0,
+      "inStock": true,
+      "shortDesc": "Giỏ mây đan quai tròn viền đen phối hoa trắng – đỏ nhung – vàng ánh kim đẳng cấp, kết hợp vang, cà phê Fusion Gold, bánh kẹo nhập khẩu & hạt dinh dưỡng.",
+      "ingredients": "Rượu vang Auremiel White (Honey Wine), Sô-cô-la trái tim Ailisha, Hộp bánh thiếc ngôi sao vàng Romantic Flower, Hũ hạt dinh dưỡng Organic Natural Seeds, Cà phê Fusion Gold (Levant), Hộp bánh Wishes vàng kem & giỏ mây hoa trắng đỏ.",
+      "image": "/images/tet-vang.jpg",
+      "variants": [
+        { "weight": "Set Tiêu Chuẩn", "price": 680000, "originalPrice": 820000 },
+        { "weight": "Set Cao Cấp (Túi & Thiệp)", "price": 790000, "originalPrice": 950000 }
+      ],
+      "rating": 5.0,
+      "soldCount": 520
+    }
+  ],
+  "reviews": [
+    {
+      "id": "rev-minh-thu",
+      "author": "Minh Thư",
+      "location": "Quận 7, TP.HCM",
+      "rating": 5,
+      "date": "Vừa xong",
+      "product": "Khô Bò Miếng Mềm Cay (500g)",
+      "verified": true,
+      "comment": "Khô bò Chạm mềm ngọt chuẩn vị thịt bò thật, mùi sả ớt thơm lừng mở túi ra là muốn ăn liền. Giao hàng nhanh, đóng gói sạch sẽ, chắc chắn sẽ ủng hộ dài dài!"
+    },
+    {
+      "id": "rev-yen-nhi",
+      "author": "Yến Nhi",
+      "location": "Quận Bình Thạnh, TP.HCM",
+      "rating": 5,
+      "date": "Hôm nay",
+      "product": "Khô Gà Lá Chanh Truyền Thống (500g)",
+      "verified": true,
+      "comment": "Khô gà lá chanh giòn rụm, lá chanh xanh thơm phức mà không hề bị khô hay mặn gắt. Mình đặt 500g ăn cùng bạn bè chưa tới một buổi đã hết sạch!"
+    },
+    {
+      "id": "rev-anh-duyen",
+      "author": "Anh Duyên Đẹp Trai",
+      "location": "TP. Thủ Đức, TP.HCM",
+      "rating": 5,
+      "date": "Hôm nay",
+      "product": "Combo Khô Bò + Khô Gà Tiết Kiệm (1kg)",
+      "verified": true,
+      "comment": "Quá đỉnh luôn! Khô bò đậm đà, khô gà giòn tan, mồi bén hết sẩy cho mấy buổi tụ tập cuối tuần. Giá combo quá hời, shop tư vấn nhiệt tình 10 điểm không có nhưng!"
+    },
+    {
+      "id": "rev-1",
+      "author": "Minh Anh Nguyễn",
+      "location": "Quận 3, TP.HCM",
+      "rating": 5,
+      "date": "2 ngày trước",
+      "product": "Khô Bò Miếng Mềm Cay (500g)",
+      "verified": true,
+      "comment": "Mở túi ra thơm nức mùi sả và ngũ vị luôn! Miếng bò dày, xé ra thấy rõ thớ thịt bò thật, mềm ẩm chứ không bị khô cứng hay pha bột. Cả văn phòng mình ăn thử xong gom đặt thêm 3kg."
+    },
+    {
+      "id": "rev-2",
+      "author": "Hoàng Nam Trần",
+      "location": "Cầu Giấy, Hà Nội",
+      "rating": 5,
+      "date": "5 ngày trước",
+      "product": "Combo Khô Bò + Khô Gà Tiết Kiệm (1kg)",
+      "verified": true,
+      "comment": "Giao ra Hà Nội 2 ngày nhận được, đóng gói hút chân không sạch sẽ lắm. Khô gà lá chanh giòn rụm, lá chanh xanh thơm không bị đắng. Combo giá quá hời so với chất lượng."
+    },
+    {
+      "id": "rev-3",
+      "author": "Thảo Vy Lê",
+      "location": "Hải Châu, Đà Nẵng",
+      "rating": 5,
+      "date": "1 tuần trước",
+      "product": "Khô Gà Bơ Tỏi Giòn Rụm (500g)",
+      "verified": true,
+      "comment": "Mê nhất vị bơ tỏi của Chạm, tỏi phi vàng giòn ngập hũ mà không hề bị hôi dầu. Bé nhà mình không ăn được cay nên vị này vừa vặn cực kỳ."
+    },
+    {
+      "id": "rev-4",
+      "author": "Quốc Bảo Phạm",
+      "location": "TP. Thủ Đức, TP.HCM",
+      "rating": 5,
+      "date": "1 tuần trước",
+      "product": "Hộp Quà Thủ Công Chạm (Set 1kg)",
+      "verified": true,
+      "comment": "Mua làm quà biếu đối tác rất ưng ý. Hộp thiết kế tinh tế, sang trọng, nhìn là thấy tâm huyết của người làm thủ công. Đối tác ăn khen ngon mãi."
+    },
+    {
+      "id": "rev-5",
+      "author": "Ngọc Hân Võ",
+      "location": "Ninh Kiều, Cần Thơ",
+      "rating": 5,
+      "date": "2 tuần trước",
+      "product": "Khô Bò Sợi Xé Tay (250g)",
+      "verified": true,
+      "comment": "Khô bò sợi xé tay vị đậm đà, vắt thêm trái tắc ăn kèm bánh tráng trộn hay nhâm nhi xem phim đều đỉnh. Đã ủng hộ shop lần thứ 4 rồi!"
+    }
+  ]
+}

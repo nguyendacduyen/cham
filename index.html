@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chạm — Nghệ thuật Khô Bò &amp; Khô Gà Thủ Công</title>
+  <meta name="description" content="Chạm — Khô bò miếng mềm cay, khô bò sợi xé tay và khô gà lá chanh thủ công chuẩn vị Việt. 100% thịt tươi tuyển chọn, sấy chậm mỗi ngày, freeship từ 300.000đ." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231C1410' stroke='%23D9942A' stroke-width='2'/%3E%3Cpath d='M16 6c2.5 4.5 6 7 6 11.5a6 6 0 1 1-12 0C10 13 13.5 10.5 16 6z' fill='%23B93122'/%3E%3Cpath d='M16 12c1.2 2.5 2.8 4 2.8 6.3a2.8 2.8 0 1 1-5.6 0c0-2.3 1.6-3.8 2.8-6.3z' fill='%23F7CA74'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=202604b" />
+</head>
+<body>
+  <!-- Tết Falling Mai / Đào Blossoms & Spring Leaves -->
+  <div class="tet-petals-layer" id="tetPetalsLayer" aria-hidden="true"></div>
+
+  <!-- 1. Top Announcement Bar -->
+  <div class="announcement-bar" role="region" aria-label="Khuyến mãi">
+    <div class="container announcement-inner">
+      <span class="announcement-badge" id="announcementBadge">Ưu đãi hôm nay</span>
+      <p class="announcement-text" id="announcementText">
+        Freeship toàn quốc đơn từ <strong>300.000đ</strong> &bull; Nhập mã
+        <button type="button" class="promo-copy-pill" id="copyPromoBtn" title="Nhấn để sao chép mã giảm giá">
+          CHAM10
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+        </button>
+        giảm ngay <strong>10%</strong>
+      </p>
+    </div>
+  </div>
+
+  <!-- 2. Sticky Glassmorphic Navbar -->
+  <header class="navbar" id="navbar">
+    <div class="container navbar-inner">
+      <a href="#top" class="brand-logo" aria-label="Chạm Trang chủ">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+            <circle cx="16" cy="16" r="14.5" stroke="currentColor" stroke-width="1.5" />
+            <path d="M16 6C18.5 10.5 22 13 22 17.5C22 21.1 19.3 24 16 24C12.7 24 10 21.1 10 17.5C10 13 13.5 10.5 16 6Z" fill="currentColor" opacity="0.92" />
+            <path d="M16 12C17.2 14.5 18.8 16 18.8 18.3C18.8 20.1 17.5 21.5 16 21.5C14.5 21.5 13.2 20.1 13.2 18.3C13.2 16 14.8 14.5 16 12Z" fill="#FBF7F2" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name" id="brandNameHeader">Chạm</span>
+          <span class="brand-tagline" id="brandTaglineHeader">Khô Bò &amp; Khô Gà Thủ Công</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Điều hướng chính">
+        <a href="#san-pham" class="nav-link">Sản phẩm</a>
+        <a href="#combo" class="nav-link">Combo</a>
+        <a href="#cau-chuyen" class="nav-link">Câu chuyện</a>
+        <a href="#danh-gia" class="nav-link">Đánh giá</a>
+        <a href="#faq" class="nav-link">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="cart-trigger" id="openCartBtn" aria-label="Mở giỏ hàng">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="cart-trigger-label">Giỏ hàng</span>
+          <span class="cart-badge" id="cartBadge">0</span>
+        </button>
+
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Mở menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- 3. Editorial Hero Section -->
+    <section class="hero">
+      <div class="hero-bg-glow" aria-hidden="true"></div>
+      <div class="tet-corner-decor tet-corner-left" aria-hidden="true">
+        <svg viewBox="0 0 180 180" fill="none">
+          <path d="M-8 14C34 22 68 42 102 74C122 93 136 112 152 138" stroke="#6B3F24" stroke-width="4.5" stroke-linecap="round" />
+          <path d="M52 34C72 22 92 18 114 22" stroke="#6B3F24" stroke-width="3" stroke-linecap="round" />
+          <path d="M78 52C82 72 80 90 70 108" stroke="#6B3F24" stroke-width="2.6" stroke-linecap="round" />
+          <ellipse cx="96" cy="24" rx="10" ry="4.5" transform="rotate(-22 96 24)" fill="#5E8C31" opacity="0.88" />
+          <ellipse cx="132" cy="96" rx="11" ry="4.5" transform="rotate(35 132 96)" fill="#5E8C31" opacity="0.82" />
+          <ellipse cx="64" cy="84" rx="9" ry="4" transform="rotate(-55 64 84)" fill="#76A43E" opacity="0.82" />
+          <!-- Hoa Mai 5 cánh -->
+          <g transform="translate(52 36)">
+            <circle cx="0" cy="-9" r="6" fill="#F5B82E" />
+            <circle cx="8.5" cy="-2.8" r="6" fill="#F5B82E" />
+            <circle cx="5.2" cy="7.2" r="6" fill="#F5B82E" />
+            <circle cx="-5.2" cy="7.2" r="6" fill="#F5B82E" />
+            <circle cx="-8.5" cy="-2.8" r="6" fill="#F5B82E" />
+            <circle cx="0" cy="0" r="3.4" fill="#B93122" />
+          </g>
+          <g transform="translate(115 24) scale(0.85)">
+            <circle cx="0" cy="-9" r="6" fill="#F7CA74" />
+            <circle cx="8.5" cy="-2.8" r="6" fill="#F7CA74" />
+            <circle cx="5.2" cy="7.2" r="6" fill="#F7CA74" />
+            <circle cx="-5.2" cy="7.2" r="6" fill="#F7CA74" />
+            <circle cx="-8.5" cy="-2.8" r="6" fill="#F7CA74" />
+            <circle cx="0" cy="0" r="3.2" fill="#D97706" />
+          </g>
+          <g transform="translate(106 78) scale(0.9)">
+            <circle cx="0" cy="-9" r="6" fill="#F5B82E" />
+            <circle cx="8.5" cy="-2.8" r="6" fill="#F5B82E" />
+            <circle cx="5.2" cy="7.2" r="6" fill="#F5B82E" />
+            <circle cx="-5.2" cy="7.2" r="6" fill="#F5B82E" />
+            <circle cx="-8.5" cy="-2.8" r="6" fill="#F5B82E" />
+            <circle cx="0" cy="0" r="3.2" fill="#B93122" />
+          </g>
+        </svg>
+      </div>
+      <div class="tet-corner-decor tet-corner-right" aria-hidden="true">
+        <svg viewBox="0 0 180 180" fill="none">
+          <path d="M188 18C144 26 112 46 80 78C60 98 46 116 32 140" stroke="#6B3F24" stroke-width="4.5" stroke-linecap="round" />
+          <path d="M128 38C108 24 88 20 66 26" stroke="#6B3F24" stroke-width="3" stroke-linecap="round" />
+          <path d="M100 58C98 78 102 96 112 112" stroke="#6B3F24" stroke-width="2.6" stroke-linecap="round" />
+          <ellipse cx="86" cy="28" rx="10" ry="4.5" transform="rotate(20 86 28)" fill="#5E8C31" opacity="0.86" />
+          <ellipse cx="52" cy="96" rx="11" ry="4.5" transform="rotate(-35 52 96)" fill="#76A43E" opacity="0.82" />
+          <!-- Hoa Đào 5 cánh -->
+          <g transform="translate(128 40)">
+            <circle cx="0" cy="-9" r="6" fill="#F48FB1" />
+            <circle cx="8.5" cy="-2.8" r="6" fill="#F48FB1" />
+            <circle cx="5.2" cy="7.2" r="6" fill="#F48FB1" />
+            <circle cx="-5.2" cy="7.2" r="6" fill="#F48FB1" />
+            <circle cx="-8.5" cy="-2.8" r="6" fill="#F48FB1" />
+            <circle cx="0" cy="0" r="3.4" fill="#BE185D" />
+          </g>
+          <g transform="translate(68 28) scale(0.85)">
+            <circle cx="0" cy="-9" r="6" fill="#F9A8D4" />
+            <circle cx="8.5" cy="-2.8" r="6" fill="#F9A8D4" />
+            <circle cx="5.2" cy="7.2" r="6" fill="#F9A8D4" />
+            <circle cx="-5.2" cy="7.2" r="6" fill="#F9A8D4" />
+            <circle cx="-8.5" cy="-2.8" r="6" fill="#F9A8D4" />
+            <circle cx="0" cy="0" r="3.2" fill="#BE185D" />
+          </g>
+          <g transform="translate(80 82) scale(0.9)">
+            <circle cx="0" cy="-9" r="6" fill="#F472B6" />
+            <circle cx="8.5" cy="-2.8" r="6" fill="#F472B6" />
+            <circle cx="5.2" cy="7.2" r="6" fill="#F472B6" />
+            <circle cx="-5.2" cy="7.2" r="6" fill="#F472B6" />
+            <circle cx="-8.5" cy="-2.8" r="6" fill="#F472B6" />
+            <circle cx="0" cy="0" r="3.2" fill="#F5B82E" />
+          </g>
+        </svg>
+      </div>
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="hero-eyebrow" id="heroEyebrow">
+            <span class="eyebrow-dot"></span>
+            Nghệ thuật ẩm thực thủ công Việt Nam
+          </div>
+          <h1 class="hero-title" id="heroTitle">
+            Đậm vị <em>Khô Bò &amp; Khô Gà</em> chế tác từ tâm người nghệ nhân
+          </h1>
+          <p class="hero-desc" id="heroDesc">
+            Từng thớ thịt bò thăn và ức gà tươi tuyển chọn mỗi sáng, tẩm ướp thảo mộc gia truyền suốt 12 giờ rồi sấy chậm thủ công — giữ trọn vị ngọt tự nhiên, thơm nồng lá chanh và cay dịu nơi đầu lưỡi.
+          </p>
+
+          <div class="hero-cta-group">
+            <a href="#san-pham" class="btn btn-primary btn-lg">
+              Khám phá thực đơn
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+            <a href="#combo" class="btn btn-secondary btn-lg">
+              Combo tiết kiệm
+            </a>
+          </div>
+
+          <div class="hero-trust-row">
+            <div class="trust-metric">
+              <strong>4.9★</strong>
+              <span>1.200+ đánh giá</span>
+            </div>
+            <div class="trust-divider"></div>
+            <div class="trust-metric">
+              <strong>100%</strong>
+              <span>Thịt tươi trong ngày</span>
+            </div>
+            <div class="trust-divider"></div>
+            <div class="trust-metric">
+              <strong>0%</strong>
+              <span>Chất bảo quản</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-image-frame">
+            <img
+              id="heroImage"
+              src="https://images.pexels.com/photos/16571601/pexels-photo-16571601/free-photo-of-top-view-of-meat-and-chili.jpeg?auto=compress&cs=tinysrgb&w=1600"
+              alt="Khô bò và khô gà thủ công Chạm"
+              class="hero-img"
+              loading="eager"
+            />
+            <div class="hero-image-overlay"></div>
+
+            <!-- Floating Craft Badges -->
+            <div class="floating-badge badge-top-left">
+              <span class="floating-badge-icon">🥩</span>
+              <div>
+                <strong>100% Thịt Tươi</strong>
+                <span>Tuyển chọn mỗi sáng</span>
+              </div>
+            </div>
+
+            <div class="floating-badge badge-mid-right">
+              <span class="floating-badge-icon">🔥</span>
+              <div>
+                <strong>Thủ Công Mỗi Ngày</strong>
+                <span>Sấy chậm giữ trọn vị</span>
+              </div>
+            </div>
+
+            <div class="floating-badge badge-bottom-left">
+              <span class="floating-badge-star">★</span>
+              <div>
+                <strong>4.9★ (1.200+ đánh giá)</strong>
+                <span>Khách hàng hài lòng</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 4 Artisan Craft Pillars Strip -->
+    <section class="pillars-section" aria-label="Cam kết chất lượng">
+      <div class="container">
+        <div class="pillars-grid">
+          <article class="pillar-card">
+            <div class="pillar-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <path d="M9 12l2 2 4-4"></path>
+              </svg>
+            </div>
+            <div>
+              <h3>Thịt bò &amp; gà tươi tuyển chọn</h3>
+              <p>100% thăn bò loại 1 và ức gà tươi chuẩn sạch, nói không với thịt đông lạnh.</p>
+            </div>
+          </article>
+
+          <article class="pillar-card">
+            <div class="pillar-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"></path>
+                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+              </svg>
+            </div>
+            <div>
+              <h3>Gia vị thảo mộc gia truyền</h3>
+              <p>Hòa quyện sả tươi, lá chanh, tỏi phi, mật ong rừng và ớt hiểm cay nồng tự nhiên.</p>
+            </div>
+          </article>
+
+          <article class="pillar-card">
+            <div class="pillar-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
+              </svg>
+            </div>
+            <div>
+              <h3>Sấy chậm giữ trọn vị ngọt</h3>
+              <p>Kiểm soát nhiệt độ thủ công từng mẻ nhỏ để thớ thịt mềm dẻo, không khô cứng.</p>
+            </div>
+          </article>
+
+          <article class="pillar-card">
+            <div class="pillar-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+              </svg>
+            </div>
+            <div>
+              <h3>Đóng gói hút chân không chuẩn sạch</h3>
+              <p>Bao bì zip cao cấp &amp; hộp quà tinh tế, bảo toàn độ giòn thơm khi giao toàn quốc.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Interactive Product Showcase -->
+    <section class="section products-section" id="san-pham">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Thực đơn tinh tuyển</span>
+          <h2 class="section-title">Tuyệt phẩm Khô Bò &amp; Khô Gà Thủ Công</h2>
+          <p class="section-subtitle">
+            Chọn trọng lượng phù hợp cho nhu cầu nhâm nhi, đãi tiệc hoặc biếu tặng. Mua càng nhiều, ưu đãi càng sâu.
+          </p>
+        </div>
+
+        <div class="category-tabs" role="tablist" aria-label="Danh mục sản phẩm">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-category="all">
+            Tất cả
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-category="kho-bo">
+            Khô Bò
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-category="kho-ga">
+            Khô Gà
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-category="combo">
+            Combo Quà Tặng
+          </button>
+          <button type="button" class="tab-btn tab-btn-tet" role="tab" aria-selected="false" data-category="gio-qua-tet">
+            🧧 Giỏ Quà Tết
+          </button>
+        </div>
+
+        <div class="products-grid" id="productsGrid">
+          <!-- Rendered dynamically by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Signature Combo / Flash Deal Spotlight -->
+    <section class="section combo-spotlight-section" id="combo">
+      <div class="container">
+        <div class="combo-spotlight-card">
+          <div class="combo-media">
+            <img id="comboImage" src="https://images.pexels.com/photos/18545156/pexels-photo-18545156/free-photo-of-food-on-a-cutting-board-in-a-rustic-room.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Combo Quà Tặng Chạm" class="combo-img" />
+            <span class="combo-discount-tag" id="comboDiscountTag">Tiết kiệm 15%</span>
+          </div>
+
+          <div class="combo-body">
+            <div class="combo-header-row">
+              <span class="flash-pill">
+                <span class="pulse-dot"></span>
+                Ưu đãi Flash Deal hôm nay
+              </span>
+              <div class="countdown-box" aria-label="Thời gian ưu đãi còn lại">
+                <span class="countdown-label">Kết thúc sau</span>
+                <div class="countdown-digits">
+                  <span id="cdHours">05</span>:<span id="cdMins">42</span>:<span id="cdSecs">18</span>
+                </div>
+              </div>
+            </div>
+
+            <h2 class="combo-title" id="comboTitle">Hộp Quà Nghệ Nhân Chạm</h2>
+            <p class="combo-desc" id="comboDesc">
+              Sự kết hợp hoàn hảo giữa Khô Bò Miếng Mềm Cay thượng hạng và Khô Gà Lá Chanh giòn thơm — đóng hộp quà sang trọng kèm túi giấy cao cấp, sẵn sàng để thưởng thức hoặc biếu tặng.
+            </p>
+
+            <ul class="combo-highlights" id="comboHighlights">
+              <li>500g Khô Bò Miếng Mềm Cay Thượng Hạng</li>
+              <li>500g Khô Gà Lá Chanh Truyền Thống</li>
+              <li>Tặng kèm gói sốt tắc ớt thủ công đặc biệt</li>
+              <li>Túi zip bạc hút chân không &bull; Freeship toàn quốc</li>
+            </ul>
+
+            <div class="combo-pricing-row">
+              <div class="combo-prices">
+                <span class="combo-price-current" id="comboPriceCurrent">399.000đ</span>
+                <span class="combo-price-old" id="comboPriceOld">470.000đ</span>
+              </div>
+              <button type="button" class="btn btn-gold btn-lg" id="addComboBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="9" cy="21" r="1"></circle>
+                  <circle cx="20" cy="21" r="1"></circle>
+                  <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+                Thêm Combo vào giỏ ngay
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Câu chuyện Chạm & 3-Step Craft Process -->
+    <section class="section story-section" id="cau-chuyen">
+      <div class="container">
+        <div class="story-grid">
+          <div class="story-visual">
+            <div class="story-image-wrap">
+              <img id="storyImage" src="https://images.pexels.com/photos/32281630/pexels-photo-32281630/free-photo-of-assorted-spices-in-black-bowls-flat-lay.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Quy trình chế biến thủ công Chạm" class="story-img" />
+            </div>
+            <div class="story-quote-card">
+              <p id="storyQuote">“Một mẻ khô ngon không nằm ở sự vội vã — mà ở sự kiên nhẫn lắng nghe từng thớ thịt thấm đẫm hương sả, ớt và nắng gió.”</p>
+              <span id="storyQuoteAuthor">— Nhà sáng lập Chạm</span>
+            </div>
+          </div>
+
+          <div class="story-content">
+            <span class="section-kicker" id="storyKicker">Câu chuyện Chạm</span>
+            <h2 class="section-title" id="storyTitle">Khi món ăn vặt trở thành tác phẩm thủ công</h2>
+            <p class="story-lead" id="storyLead">
+              Khởi nguồn từ căn bếp gia đình yêu vị cay nồng của sả ớt và hương thơm thanh mát của lá chanh Việt, <strong>Chạm</strong> nâng tầm khô bò và khô gà truyền thống thành trải nghiệm ẩm thực chỉn chu từ nguyên liệu đến bao bì.
+            </p>
+
+            <div class="craft-steps" id="craftSteps">
+              <div class="craft-step">
+                <span class="step-num">01</span>
+                <div>
+                  <h3>Tuyển chọn thịt tươi mỗi sáng</h3>
+                  <p>Chỉ chọn phần thịt thăn bò ít gân và ức gà tươi loại 1 có chứng nhận vệ sinh an toàn thực phẩm, sơ chế ngay trong ngày.</p>
+                </div>
+              </div>
+
+              <div class="craft-step">
+                <span class="step-num">02</span>
+                <div>
+                  <h3>Tẩm ướp thảo mộc suốt 12 giờ</h3>
+                  <p>Phối trộn thủ công ngũ vị hương, mật ong, tỏi Lý Sơn, sả băm và ớt hiểm theo tỷ lệ riêng để gia vị thấm sâu từng thớ thịt.</p>
+                </div>
+              </div>
+
+              <div class="craft-step">
+                <span class="step-num">03</span>
+                <div>
+                  <h3>Sấy chậm nhiệt độ chuẩn &amp; đóng gói sạch</h3>
+                  <p>Sấy đối lưu chậm giúp khô bò giữ độ mềm dẻo ngọt thịt, khô gà giòn tan ráo dầu, sau đó đóng túi zip hút chân không ngay khi còn thơm.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Customer Reviews -->
+    <section class="section reviews-section" id="danh-gia">
+      <div class="container">
+        <div class="reviews-top">
+          <div>
+            <span class="section-kicker">Cảm nhận thực tế</span>
+            <h2 class="section-title">Khách hàng nói gì về Chạm?</h2>
+          </div>
+          <div class="rating-summary-pill">
+            <div class="rating-big">4.9<span>/5</span></div>
+            <div>
+              <div class="stars-row" aria-label="5 trên 5 sao">★★★★★</div>
+              <p>Từ hơn <strong>1.200+</strong> khách hàng đã mua</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="reviews-grid" id="reviewsGrid">
+          <!-- Rendered dynamically by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. FAQ Accordion -->
+    <section class="section faq-section" id="faq">
+      <div class="container faq-container">
+        <div class="section-header">
+          <span class="section-kicker">Giải đáp nhanh</span>
+          <h2 class="section-title">Câu hỏi thường gặp</h2>
+          <p class="section-subtitle">Mọi thông tin về cách bảo quản, giao hàng và chính sách đổi trả tại Chạm.</p>
+        </div>
+
+        <div class="faq-list" id="faqList">
+          <div class="faq-item active">
+            <button type="button" class="faq-question" aria-expanded="true">
+              <span>Cách bảo quản Khô Bò &amp; Khô Gà để giữ trọn độ ngon?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer">
+              <p>Sản phẩm Chạm được đóng túi zip/hũ kín chuẩn sạch. Bạn chỉ cần kéo kín miệng túi sau mỗi lần dùng, để nơi khô ráo thoáng mát, tránh ánh nắng trực tiếp. Với khô bò miếng mềm, bạn có thể bảo quản ngăn mát tủ lạnh để giữ vị ngọt lâu hơn.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>Hạn sử dụng sản phẩm là bao lâu? Có chất bảo quản không?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer">
+              <p>100% sản phẩm Chạm <strong>không dùng chất bảo quản, không phẩm màu công nghiệp</strong>. Do sản xuất mới mỗi ngày và sấy đạt chuẩn độ ẩm, hạn sử dụng là <strong>3 tháng</strong> kể từ ngày sản xuất (ngon nhất trong 30 ngày đầu sau khi mở túi).</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>Thời gian giao hàng và phí vận chuyển như thế nào?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer">
+              <p>Nội thành TP.HCM &amp; Hà Nội giao hỏa tốc 2–4 giờ hoặc trong ngày. Các tỉnh thành khác giao nhanh 2–3 ngày làm việc. Phí ship đồng giá 30.000đ và <strong>MIỄN PHÍ VẬN CHUYỂN</strong> cho đơn hàng từ 300.000đ trở lên.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>Chính sách kiểm tra hàng và đổi trả tại Chạm?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer">
+              <p>Khách hàng được quyền <strong>đồng kiểm khi nhận hàng</strong>. Chạm cam kết hoàn tiền 100% hoặc 1 đổi 1 miễn phí trong vòng 7 ngày nếu sản phẩm có lỗi từ nhà sản xuất, bao bì rách hở hoặc không đúng mô tả.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
+              <span>Chạm có nhận gói quà tặng doanh nghiệp &amp; dịp lễ không?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer">
+              <p>Có! Chúng tôi có sẵn các Set Hộp Quà Nghệ Nhân thiết kế sang trọng, hỗ trợ in thiệp chúc mừng miễn phí và chiết khấu hấp dẫn cho đơn hàng quà tặng số lượng lớn.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 11. Rich Footer -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="#top" class="brand-logo footer-logo">
+          <span class="brand-emblem" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+              <circle cx="16" cy="16" r="14.5" stroke="currentColor" stroke-width="1.5" />
+              <path d="M16 6C18.5 10.5 22 13 22 17.5C22 21.1 19.3 24 16 24C12.7 24 10 21.1 10 17.5C10 13 13.5 10.5 16 6Z" fill="currentColor" opacity="0.92" />
+              <path d="M16 12C17.2 14.5 18.8 16 18.8 18.3C18.8 20.1 17.5 21.5 16 21.5C14.5 21.5 13.2 20.1 13.2 18.3C13.2 16 14.8 14.5 16 12Z" fill="#1C1410" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name" id="footerBrandName">Chạm</span>
+            <span class="brand-tagline" id="footerBrandTagline">Nghệ thuật Khô Bò &amp; Khô Gà Thủ Công</span>
+          </span>
+        </a>
+        <p class="footer-desc">
+          Chế tác từng mẻ khô bò và khô gà thơm ngon chuẩn sạch từ 100% thịt tươi và thảo mộc tự nhiên Việt Nam.
+        </p>
+        <div class="footer-cert">
+          <span>✓ Chuẩn ATVSTP</span>
+          <span>✓ Sấy mới mỗi ngày</span>
+        </div>
+      </div>
+
+      <div class="footer-col footer-col-explore">
+        <h4>Khám phá</h4>
+        <ul>
+          <li><a href="#san-pham">Thực đơn Khô Bò &amp; Khô Gà</a></li>
+          <li><a href="#combo">Combo Quà Tặng Tiết Kiệm</a></li>
+          <li><a href="#cau-chuyen">Câu chuyện Chạm</a></li>
+          <li><a href="#danh-gia">Đánh giá khách hàng</a></li>
+          <li><a href="#faq">Câu hỏi thường gặp</a></li>
+          <li><a href="/admin">Trang quản trị (Admin)</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col footer-col-policy">
+        <h4>Chính sách</h4>
+        <ul>
+          <li><a href="#faq">Chính sách giao hàng &amp; Freeship</a></li>
+          <li><a href="#faq">Chính sách đổi trả 7 ngày</a></li>
+          <li><a href="#faq">Hướng dẫn bảo quản sản phẩm</a></li>
+          <li><a href="#combo">Ưu đãi quà tặng doanh nghiệp</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col footer-col-contact">
+        <h4>Liên hệ xưởng thủ công</h4>
+        <ul class="footer-contact-list">
+          <li><strong>Hotline / Zalo:</strong> <a id="footerHotline" href="tel:0325331020">0325 331 020</a></li>
+          <li class="footer-email-item"><strong>Email:</strong> <a id="footerEmail" href="mailto:hello@chamfood.vn">hello@chamfood.vn</a></li>
+          <li><strong>Xưởng &amp; Cửa hàng:</strong> <span id="footerAddress">68 Thảo Điền, TP. Thủ Đức, TP. Hồ Chí Minh</span></li>
+          <li><strong>Giờ mở cửa:</strong> <span id="footerHours">08:00 – 21:30 (Tất cả các ngày)</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p>&copy; 2026 Chạm. Tất cả quyền được bảo lưu.</p>
+      <p>Chế tác thủ công tại Việt Nam với trọn vẹn tâm huyết.</p>
+    </div>
+  </footer>
+
+  <!-- Floating Quick Contact & Back-to-Top -->
+  <div class="floating-controls" aria-label="Tiện ích nhanh">
+    <a href="tel:0325331020" id="floatPhoneLink" class="float-btn float-phone" title="Gọi đặt hàng nhanh: 0325 331 020" aria-label="Gọi hotline 0325 331 020">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+      </svg>
+      <span id="floatPhoneLabel">0325 331 020</span>
+    </a>
+    <button type="button" class="float-btn float-top" id="backToTopBtn" title="Lên đầu trang" aria-label="Lên đầu trang">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="18 15 12 9 6 15"></polyline>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Quick View Modal -->
+  <div class="modal-backdrop" id="quickViewBackdrop" aria-hidden="true">
+    <div class="modal-dialog quickview-dialog" role="dialog" aria-modal="true" aria-labelledby="qvTitle">
+      <button type="button" class="modal-close" id="closeQuickViewBtn" aria-label="Đóng xem nhanh">&times;</button>
+      <div class="quickview-grid" id="quickViewContent">
+        <!-- Populated dynamically by app.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-over Shopping Cart Drawer -->
+  <div class="drawer-backdrop" id="cartBackdrop" aria-hidden="true">
+    <aside class="cart-drawer" role="dialog" aria-modal="true" aria-label="Giỏ hàng của bạn">
+      <div class="cart-drawer-header">
+        <div>
+          <h3>Giỏ hàng của bạn</h3>
+          <p id="cartCountLabel">0 sản phẩm</p>
+        </div>
+        <button type="button" class="modal-close" id="closeCartBtn" aria-label="Đóng giỏ hàng">&times;</button>
+      </div>
+
+      <!-- Free-ship Progress Bar -->
+      <div class="freeship-bar-box">
+        <p class="freeship-text" id="freeshipText">Mua thêm <strong>300.000đ</strong> để được <strong>Freeship toàn quốc</strong></p>
+        <div class="freeship-track">
+          <div class="freeship-fill" id="freeshipFill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Cart Items -->
+      <div class="cart-items-list" id="cartItemsList">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Cart Footer -->
+      <div class="cart-drawer-footer" id="cartFooter">
+        <div class="promo-row">
+          <input type="text" id="promoInput" class="promo-input" placeholder="Nhập mã giảm giá (VD: CHAM10)" autocomplete="off" />
+          <button type="button" class="btn btn-outline-dark btn-sm" id="applyPromoBtn">Áp dụng</button>
+        </div>
+        <div class="promo-feedback" id="promoFeedback"></div>
+
+        <div class="cart-summary-lines">
+          <div class="summary-line">
+            <span>Tạm tính</span>
+            <span id="cartSubtotal">0đ</span>
+          </div>
+          <div class="summary-line discount-line hidden" id="cartDiscountRow">
+            <span>Giảm giá (<strong id="appliedPromoLabel">CHAM10</strong>)</span>
+            <span id="cartDiscount">-0đ</span>
+          </div>
+          <div class="summary-line">
+            <span>Phí vận chuyển</span>
+            <span id="cartShipping">30.000đ</span>
+          </div>
+          <div class="summary-line total-line">
+            <span>Tổng thanh toán</span>
+            <span id="cartTotal">0đ</span>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-full" id="openCheckoutBtn">
+          Tiến hành đặt hàng
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div class="modal-backdrop" id="checkoutBackdrop" aria-hidden="true">
+    <div class="modal-dialog checkout-dialog" role="dialog" aria-modal="true" aria-labelledby="checkoutModalTitle">
+      <button type="button" class="modal-close" id="closeCheckoutBtn" aria-label="Đóng thanh toán">&times;</button>
+
+      <!-- Step 1: Checkout Form -->
+      <div id="checkoutFormView">
+        <div class="checkout-header">
+          <span class="section-kicker">Hoàn tất đơn hàng</span>
+          <h3 id="checkoutModalTitle">Thông tin giao hàng Chạm</h3>
+        </div>
+
+        <div class="checkout-layout">
+          <form id="checkoutForm" class="checkout-form" novalidate>
+            <div class="form-group">
+              <label for="custName">Họ và tên <span class="req">*</span></label>
+              <input type="text" id="custName" name="custName" placeholder="Nguyễn Minh Anh" required />
+            </div>
+
+            <div class="form-group">
+              <label for="custPhone">Số điện thoại <span class="req">*</span></label>
+              <input type="tel" id="custPhone" name="custPhone" placeholder="0909 123 456" required />
+            </div>
+
+            <div class="form-group">
+              <label for="custAddress">Địa chỉ giao hàng <span class="req">*</span></label>
+              <input type="text" id="custAddress" name="custAddress" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/TP" required />
+            </div>
+
+            <div class="form-group">
+              <label for="custNote">Ghi chú đơn hàng (tùy chọn)</label>
+              <textarea id="custNote" name="custNote" rows="2" placeholder="VD: Giao giờ hành chính, ít cay hơn, gói quà giúp mình..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Phương thức thanh toán</label>
+              <div class="payment-options">
+                <label class="payment-radio">
+                  <input type="radio" name="paymentMethod" value="COD" checked />
+                  <span>Thanh toán khi nhận hàng (COD)</span>
+                </label>
+                <label class="payment-radio">
+                  <input type="radio" name="paymentMethod" value="BANK" />
+                  <span>Chuyển khoản ngân hàng (QR)</span>
+                </label>
+              </div>
+            </div>
+
+            <p class="form-error hidden" id="checkoutError"></p>
+
+            <button type="submit" class="btn btn-primary btn-full btn-lg">
+              Xác nhận đặt hàng
+            </button>
+          </form>
+
+          <div class="checkout-summary-box">
+            <h4>Đơn hàng của bạn</h4>
+            <div class="checkout-items-mini" id="checkoutItemsMini"></div>
+            <div class="checkout-totals-mini" id="checkoutTotalsMini"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Order Confirmation Screen -->
+      <div id="orderConfirmView" class="order-confirm-view hidden">
+        <div class="confirm-icon" aria-hidden="true">✓</div>
+        <h3>Đặt hàng thành công!</h3>
+        <p class="confirm-subtitle">
+          Cảm ơn bạn đã tin chọn <strong>Chạm</strong>. Đội ngũ của chúng tôi sẽ liên hệ xác nhận đơn hàng trong ít phút tới.
+        </p>
+        <div class="confirm-receipt" id="confirmReceipt">
+          <!-- Populated dynamically -->
+        </div>
+        <button type="button" class="btn btn-primary btn-lg" id="finishOrderBtn">
+          Tiếp tục mua sắm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Mobile Bottom Action & Cart Bar (<= 720px) -->
+  <div class="mobile-bottom-bar" id="mobileBottomBar" aria-label="Thanh mua hàng nhanh trên điện thoại">
+    <a href="#san-pham" class="mbb-quick-link">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+      <span>Thực đơn</span>
+    </a>
+    <a href="tel:0325331020" id="mobileHotlineLink" class="mbb-quick-link">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+      </svg>
+      <span>Hotline</span>
+    </a>
+    <button type="button" class="btn btn-primary mbb-cart-btn" id="mobileCartBtn" aria-label="Mở giỏ hàng">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <path d="M16 10a4 4 0 0 1-8 0"></path>
+      </svg>
+      <span id="mobileCartText">Giỏ hàng</span>
+      <span class="cart-badge" id="mobileCartBadge">0</span>
+    </button>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="app.js?v=202604b"></script>
+</body>
+</html>

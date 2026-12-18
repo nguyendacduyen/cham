@@ -267,11 +267,14 @@
   function renderProductsTab() {
     const q = $('productSearchInput').value.trim().toLowerCase();
     const cat = $('productCategoryFilter').value;
-    const list = (state.storeData.products || []).filter((p) => {
-      const matchCat = cat === 'all' || p.category === cat;
-      const matchQ = !q || p.name.toLowerCase().includes(q);
-      return matchCat && matchQ;
-    });
+    const catOrder = { 'kho-bo': 1, 'kho-ga': 2, 'kho-heo': 3, combo: 4, 'gio-qua-tet': 5 };
+    const list = (state.storeData.products || [])
+      .filter((p) => {
+        const matchCat = cat === 'all' || p.category === cat;
+        const matchQ = !q || p.name.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      })
+      .sort((a, b) => (catOrder[a.category] ?? 99) - (catOrder[b.category] ?? 99));
 
     $('adminProductsGrid').innerHTML = list.map((p) => {
       const inStock = p.inStock !== false;

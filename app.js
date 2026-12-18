@@ -947,92 +947,191 @@
     }
   }
 
-  function renderProducts() {
-    const filtered =
-      state.activeCategory === 'all'
-        ? state.data.products
-        : state.data.products.filter((p) => p.category === state.activeCategory);
+  const CATEGORY_ORDER = {
+    'kho-bo': 1,
+    'kho-ga': 2,
+    'kho-heo': 3,
+    combo: 4,
+    'gio-qua-tet': 5
+  };
 
-    if (filtered.length === 0) {
-      dom.productsGrid.innerHTML =
-        '<div class="products-empty"><p>Chưa có sản phẩm nào trong danh mục này. Vui lòng chọn danh mục khác hoặc liên hệ hotline để đặt hàng.</p></div>';
-      return;
+  const PRODUCT_SECTIONS = [
+    {
+      id: 'food',
+      title: 'Đặc Sản Khô Thủ Công',
+      subtitle: 'Khô Bò • Khô Gà • Khô Heo sấy chậm chuẩn vị',
+      categories: ['kho-bo', 'kho-ga', 'kho-heo']
+    },
+    {
+      id: 'combo',
+      title: 'Combo & Hộp Quà Tặng',
+      subtitle: 'Tiết kiệm hơn & sẵn sàng biếu tặng tinh tế',
+      categories: ['combo']
+    },
+    {
+      id: 'tet',
+      title: 'Giỏ Quà Tết Sang Trọng',
+      subtitle: 'Tuyển chọn quà biếu doanh nghiệp & gia đình dịp Tết',
+      categories: ['gio-qua-tet']
     }
+  ];
 
-    dom.productsGrid.innerHTML = filtered
-      .map((product) => {
-        const vIdx = state.selectedVariants[product.id] ?? 0;
-        const variant = product.variants[vIdx] || product.variants[0];
-        const savePct = calcSavePercent(variant.price, variant.originalPrice);
-        const outOfStock = product.inStock === false;
-        const badgeText = outOfStock ? 'Tạm hết hàng' : product.badge;
-
-        const variantPills = product.variants
-          .map(
-            (v, idx) => `
-              <button
-                type="button"
-                class="variant-pill ${idx === vIdx ? 'active' : ''}"
-                data-action="select-variant"
-                data-product-id="${escapeHtml(product.id)}"
-                data-variant-idx="${idx}"
-              >${escapeHtml(v.weight)}</button>
-            `
-          )
-          .join('');
-
-        return `
-          <article class="product-card ${outOfStock ? 'out-of-stock' : ''}" data-product-id="${escapeHtml(product.id)}" data-category="${escapeHtml(product.category)}">
-            <div class="product-media">
-              <img
-                src="${escapeHtml(product.image)}"
-                alt="${escapeHtml(product.name)}"
-                class="product-img"
-                loading="lazy"
-              />
-              ${badgeText ? `<span class="product-badge ${getBadgeClass(badgeText)}">${escapeHtml(badgeText)}</span>` : ''}
-              <button
-                type="button"
-                class="quickview-trigger"
-                data-action="quick-view"
-                data-product-id="${escapeHtml(product.id)}"
-              >Xem nhanh</button>
-            </div>
-            <div class="product-body">
-              <div class="product-meta-top">
-                ${renderSpicyIndicator(product.spicyLevel, product.category)}
-                <span class="product-rating">★ <strong>${Number(product.rating || 5).toFixed(1)}</strong> (${Number(product.soldCount || 0).toLocaleString('vi-VN')})</span>
-              </div>
-              <h3 class="product-title">${escapeHtml(product.name)}</h3>
-              <p class="product-desc">${escapeHtml(product.shortDesc)}</p>
-              <div class="variant-pills" role="group" aria-label="Chọn trọng lượng">
-                ${variantPills}
-              </div>
-              <div class="product-price-row">
-                <span class="price-current">${formatVND(variant.price)}</span>
-                ${variant.originalPrice ? `<span class="price-original">${formatVND(variant.originalPrice)}</span>` : ''}
-                ${savePct > 0 ? `<span class="price-save">-${savePct}%</span>` : ''}
-              </div>
-              <button
-                type="button"
-                class="btn btn-primary add-to-cart-btn"
-                data-action="add-to-cart"
-                data-product-id="${escapeHtml(product.id)}"
-                data-variant-idx="${vIdx}"
-                ${outOfStock ? 'disabled' : ''}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-                  <line x1="3" y1="6" x2="21" y2="6"></line>
-                  <path d="M16 10a4 4 0 0 1-8 0"></path>
-                </svg>
-                ${outOfStock ? 'Tạm hết hàng' : 'Thêm vào giỏ'}
-              </button>
-            </div>
-          </article>
-        `;
+  function sortProductsByCategory(list) {
+    return list
+      .map((item, idx) => ({ item, idx }))
+      .sort((a, b) => {
+        const orderA = CATEGORY_ORDER[a.item.category] ?? 99;
+        const orderB = CATEGORY_ORDER[b.item.category] ?? 99;
+        if (orderA !== orderB) return orderA - orderB;
+        return a.idx - b.idx;
       })
+      .map((entry) => entry.item);
+  }
+
+  function renderProductCard(product) {
+    const vIdx = state.selectedVariants[product.id] ?? 0;
+    const variant = product.variants[vIdx] || product.variants[0];
+    const savePct = calcSavePercent(variant.price, variant.originalPrice);
+    const outOfStock = product.inStock === false;
+    const badgeText = outOfStock ? 'Tạm hết hàng' : product.badge;
+
+    const variantPills = product.variants
+      .map(
+        (v, idx) => `
+          <button
+            type="button"
+            class="variant-pill ${idx === vIdx ? 'active' : ''}"
+            data-action="select-variant"
+            data-product-id="${escapeHtml(product.id)}"
+            data-variant-idx="${idx}"
+          >${escapeHtml(v.weight)}</button>
+        `
+      )
       .join('');
+
+    return `
+      <article class="product-card ${outOfStock ? 'out-of-stock' : ''}" data-product-id="${escapeHtml(product.id)}" data-category="${escapeHtml(product.category)}">
+        <div class="product-media">
+          <img
+            src="${escapeHtml(product.image)}"
+            alt="${escapeHtml(product.name)}"
+            class="product-img"
+            loading="lazy"
+          />
+          ${badgeText ? `<span class="product-badge ${getBadgeClass(badgeText)}">${escapeHtml(badgeText)}</span>` : ''}
+          <button
+            type="button"
+            class="quickview-trigger"
+            data-action="quick-view"
+            data-product-id="${escapeHtml(product.id)}"
+          >Xem nhanh</button>
+        </div>
+        <div class="product-body">
+          <div class="product-meta-top">
+            ${renderSpicyIndicator(product.spicyLevel, product.category)}
+            <span class="product-rating">★ <strong>${Number(product.rating || 5).toFixed(1)}</strong> (${Number(product.soldCount || 0).toLocaleString('vi-VN')})</span>
+          </div>
+          <h3 class="product-title">${escapeHtml(product.name)}</h3>
+          <p class="product-desc">${escapeHtml(product.shortDesc)}</p>
+          <div class="variant-pills" role="group" aria-label="Chọn trọng lượng">
+            ${variantPills}
+          </div>
+          <div class="product-price-row">
+            <span class="price-current">${formatVND(variant.price)}</span>
+            ${variant.originalPrice ? `<span class="price-original">${formatVND(variant.originalPrice)}</span>` : ''}
+            ${savePct > 0 ? `<span class="price-save">-${savePct}%</span>` : ''}
+          </div>
+          <button
+            type="button"
+            class="btn btn-primary add-to-cart-btn"
+            data-action="add-to-cart"
+            data-product-id="${escapeHtml(product.id)}"
+            data-variant-idx="${vIdx}"
+            ${outOfStock ? 'disabled' : ''}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+            ${outOfStock ? 'Tạm hết hàng' : 'Thêm vào giỏ'}
+          </button>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderProducts() {
+    const allProducts = sortProductsByCategory(state.data.products || []);
+
+    if (state.activeCategory === 'all') {
+      if (allProducts.length === 0) {
+        dom.productsGrid.className = 'products-grid';
+        dom.productsGrid.innerHTML =
+          '<div class="products-empty"><p>Chưa có sản phẩm nào. Vui lòng quay lại sau hoặc liên hệ hotline để đặt hàng.</p></div>';
+        return;
+      }
+
+      const assigned = new Set();
+      const groups = [];
+
+      PRODUCT_SECTIONS.forEach((sec) => {
+        const items = allProducts.filter((p) => {
+          if (sec.categories.includes(p.category)) {
+            assigned.add(p.id);
+            return true;
+          }
+          return false;
+        });
+        if (items.length > 0) {
+          groups.push({ ...sec, items });
+        }
+      });
+
+      const otherItems = allProducts.filter((p) => !assigned.has(p.id));
+      if (otherItems.length > 0) {
+        groups.push({
+          id: 'other',
+          title: 'Sản Phẩm Khác',
+          subtitle: 'Tuyển chọn đặc biệt từ Chạm',
+          items: otherItems
+        });
+      }
+
+      dom.productsGrid.className = 'products-sections';
+      dom.productsGrid.innerHTML = groups
+        .map(
+          (group, idx) => `
+            <div class="product-group" data-group="${escapeHtml(group.id)}">
+              <div class="product-group-head">
+                <div class="product-group-title-wrap">
+                  <span class="product-group-tag">${String(idx + 1).padStart(2, '0')}</span>
+                  <div>
+                    <h3 class="product-group-title">${escapeHtml(group.title)}</h3>
+                    <p class="product-group-sub">${escapeHtml(group.subtitle)}</p>
+                  </div>
+                </div>
+                <span class="product-group-count">${group.items.length} sản phẩm</span>
+              </div>
+              <div class="products-grid">
+                ${group.items.map(renderProductCard).join('')}
+              </div>
+            </div>
+          `
+        )
+        .join('');
+    } else {
+      const filtered = allProducts.filter((p) => p.category === state.activeCategory);
+      dom.productsGrid.className = 'products-grid';
+
+      if (filtered.length === 0) {
+        dom.productsGrid.innerHTML =
+          '<div class="products-empty"><p>Chưa có sản phẩm nào trong danh mục này. Vui lòng chọn danh mục khác hoặc liên hệ hotline để đặt hàng.</p></div>';
+        return;
+      }
+
+      dom.productsGrid.innerHTML = filtered.map(renderProductCard).join('');
+    }
 
     dom.productsGrid.querySelectorAll('img').forEach(attachImageFallback);
     setupScrollReveal(dom.productsGrid);

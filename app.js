@@ -437,12 +437,15 @@
     storyQuoteAuthor: document.getElementById('storyQuoteAuthor'),
     craftSteps: document.getElementById('craftSteps'),
     footerHotline: document.getElementById('footerHotline'),
+    footerZaloLink: document.getElementById('footerZaloLink'),
     footerEmail: document.getElementById('footerEmail'),
     footerAddress: document.getElementById('footerAddress'),
     footerHours: document.getElementById('footerHours'),
+    floatZaloLink: document.getElementById('floatZaloLink'),
     floatPhoneLink: document.getElementById('floatPhoneLink'),
     floatPhoneLabel: document.getElementById('floatPhoneLabel'),
     mobileHotlineLink: document.getElementById('mobileHotlineLink'),
+    mobileZaloLink: document.getElementById('mobileZaloLink'),
     productsGrid: document.getElementById('productsGrid'),
     tabBtns: document.querySelectorAll('.tab-btn'),
     reviewsGrid: document.getElementById('reviewsGrid'),
@@ -504,14 +507,24 @@
       .replace(/"/g, '&quot;');
   }
 
+  function buildZaloUrl(zaloInput, fallbackPhone) {
+    const raw = String(zaloInput || '').trim();
+    if (/^https?:\/\//i.test(raw)) return raw;
+    if (/^zalo\.me\//i.test(raw)) return `https://${raw}`;
+    const digits = (raw || String(fallbackPhone || '')).replace(/[^0-9+]/g, '').replace(/^\+84/, '0');
+    return digits ? `https://zalo.me/${digits}` : 'https://zalo.me/0325331020';
+  }
+
   function getSettings() {
     const s = state.data.settings || {};
     const d = FALLBACK_DATA.settings;
+    const hotlineTel = (s.hotlineTel || s.hotlineDisplay || d.hotlineTel).replace(/\s+/g, '');
     return {
       brandName: s.brandName || d.brandName,
       tagline: s.tagline || d.tagline,
       hotlineDisplay: s.hotlineDisplay || d.hotlineDisplay,
-      hotlineTel: (s.hotlineTel || s.hotlineDisplay || d.hotlineTel).replace(/\s+/g, ''),
+      hotlineTel,
+      zaloUrl: buildZaloUrl(s.zalo, hotlineTel),
       email: s.email || d.email,
       address: s.address || d.address,
       hours: s.hours || d.hours,
@@ -784,12 +797,18 @@
       dom.footerHotline.href = telHref;
       dom.footerHotline.textContent = settings.hotlineDisplay;
     }
+    if (dom.footerZaloLink) {
+      dom.footerZaloLink.href = settings.zaloUrl;
+    }
     if (dom.footerEmail) {
       dom.footerEmail.href = `mailto:${settings.email}`;
       dom.footerEmail.textContent = settings.email;
     }
     if (dom.footerAddress) dom.footerAddress.textContent = settings.address;
     if (dom.footerHours) dom.footerHours.textContent = settings.hours;
+    if (dom.floatZaloLink) {
+      dom.floatZaloLink.href = settings.zaloUrl;
+    }
     if (dom.floatPhoneLink) {
       dom.floatPhoneLink.href = telHref;
       dom.floatPhoneLink.title = `Gọi đặt hàng nhanh: ${settings.hotlineDisplay}`;
@@ -797,6 +816,7 @@
     }
     if (dom.floatPhoneLabel) dom.floatPhoneLabel.textContent = settings.hotlineDisplay;
     if (dom.mobileHotlineLink) dom.mobileHotlineLink.href = telHref;
+    if (dom.mobileZaloLink) dom.mobileZaloLink.href = settings.zaloUrl;
 
     // Announcement Bar
     if (dom.announcementBadge) dom.announcementBadge.textContent = settings.announcementBadge;

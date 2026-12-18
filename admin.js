@@ -455,6 +455,7 @@
     $('setBrandName').value = s.brandName || 'Chạm';
     $('setTagline').value = s.tagline || 'Khô Bò & Khô Gà Thủ Công';
     $('setHotlineDisplay').value = s.hotlineDisplay || '0325 331 020';
+    $('setZalo').value = s.zalo || '';
     $('setEmail').value = s.email || 'hello@chamfood.vn';
     $('setAddress').value = s.address || '';
     $('setHours').value = s.hours || '';
@@ -477,6 +478,7 @@
     state.storeData.tagline = s.tagline;
     s.hotlineDisplay = $('setHotlineDisplay').value.trim() || '0325 331 020';
     s.hotlineTel = s.hotlineDisplay.replace(/\s+/g, '');
+    s.zalo = $('setZalo').value.trim();
     s.email = $('setEmail').value.trim();
     s.address = $('setAddress').value.trim();
     s.hours = $('setHours').value.trim();

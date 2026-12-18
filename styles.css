@@ -2524,26 +2524,26 @@ img.img-fallback {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 60;
+  z-index: 115;
   overflow: hidden;
 }
 
 .snow-flake {
   position: fixed;
-  top: -32px;
+  top: -36px;
   left: var(--snow-x, 50%);
-  width: var(--snow-size, 14px);
-  height: var(--snow-size, 14px);
+  width: var(--snow-size, 18px);
+  height: var(--snow-size, 18px);
   opacity: 0;
-  color: #E2F1FF;
-  filter: drop-shadow(0 1px 2px rgba(28, 20, 16, 0.22));
+  color: #5DA5DE;
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.95)) drop-shadow(0 2px 4px rgba(45, 108, 168, 0.32));
   will-change: transform, opacity;
-  animation: winterSnowFall var(--fall-dur, 12s) linear var(--fall-delay, 0s) infinite;
+  animation: winterSnowFall var(--fall-dur, 11s) linear var(--fall-delay, 0s) infinite;
 }
 
 .snow-flake.snow-dot {
-  color: #FFFFFF;
-  filter: drop-shadow(0 1px 3px rgba(120, 155, 195, 0.45));
+  color: #82BCEB;
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.95)) drop-shadow(0 1px 3px rgba(45, 108, 168, 0.36));
 }
 
 .snow-flake-inner {
@@ -2551,7 +2551,13 @@ img.img-fallback {
   width: 100%;
   height: 100%;
   will-change: transform;
-  animation: winterSnowSway var(--sway-dur, 3.8s) ease-in-out var(--sway-delay, 0s) infinite alternate;
+  animation: winterSnowSway var(--sway-dur, 3.6s) ease-in-out var(--sway-delay, 0s) infinite alternate;
+}
+
+.snow-flake-inner svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 @keyframes winterSnowFall {
@@ -2559,24 +2565,24 @@ img.img-fallback {
     transform: translate3d(0, -8vh, 0);
     opacity: 0;
   }
-  10% {
-    opacity: var(--snow-opacity, 0.78);
+  8% {
+    opacity: var(--snow-opacity, 0.88);
   }
-  88% {
-    opacity: var(--snow-opacity, 0.78);
+  90% {
+    opacity: var(--snow-opacity, 0.88);
   }
   100% {
-    transform: translate3d(var(--drift-x, 30px), 110vh, 0);
+    transform: translate3d(var(--drift-x, 34px), 110vh, 0);
     opacity: 0;
   }
 }
 
 @keyframes winterSnowSway {
   0% {
-    transform: translateX(-12px) rotate(-14deg) scale(0.92);
+    transform: translateX(-14px) rotate(-18deg) scale(0.94);
   }
   100% {
-    transform: translateX(12px) rotate(18deg) scale(1.06);
+    transform: translateX(14px) rotate(22deg) scale(1.06);
   }
 }
 
@@ -2585,8 +2591,8 @@ img.img-fallback {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -10px;
-  height: 14px;
+  bottom: -11px;
+  height: 15px;
   display: flex;
   align-items: flex-start;
   justify-content: space-around;
@@ -2606,24 +2612,24 @@ img.img-fallback {
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(61, 43, 31, 0.24) 8%,
-    rgba(61, 43, 31, 0.28) 50%,
-    rgba(61, 43, 31, 0.24) 92%,
+    rgba(61, 43, 31, 0.28) 8%,
+    rgba(61, 43, 31, 0.32) 50%,
+    rgba(61, 43, 31, 0.28) 92%,
     transparent
   );
 }
 
 .xmas-bulb {
   position: relative;
-  width: 7px;
-  height: 10px;
+  width: 8px;
+  height: 11px;
   margin-top: 3px;
   border-radius: 45% 45% 55% 55%;
   background: var(--bulb-color, #F7CA74);
-  box-shadow: 0 0 8px 2px var(--bulb-glow, rgba(247, 202, 116, 0.72));
-  opacity: 0.92;
+  box-shadow: 0 0 10px 2.5px var(--bulb-glow, rgba(247, 202, 116, 0.82));
+  opacity: 0.95;
   will-change: opacity, transform;
-  animation: xmasTwinkle var(--twinkle-dur, 2.4s) ease-in-out var(--twinkle-delay, 0s) infinite;
+  animation: xmasTwinkle var(--twinkle-dur, 2.2s) ease-in-out var(--twinkle-delay, 0s) infinite;
 }
 
 .xmas-bulb::before {
@@ -2639,35 +2645,35 @@ img.img-fallback {
 }
 
 .xmas-bulb-gold {
-  --bulb-color: #F7CA74;
-  --bulb-glow: rgba(247, 202, 116, 0.78);
+  --bulb-color: #F5B82E;
+  --bulb-glow: rgba(245, 184, 46, 0.85);
 }
 
 .xmas-bulb-red {
   --bulb-color: #E34234;
-  --bulb-glow: rgba(227, 66, 52, 0.72);
+  --bulb-glow: rgba(227, 66, 52, 0.78);
 }
 
 .xmas-bulb-green {
-  --bulb-color: #34A85A;
-  --bulb-glow: rgba(52, 168, 90, 0.68);
+  --bulb-color: #2EAD5B;
+  --bulb-glow: rgba(46, 173, 91, 0.74);
 }
 
 .xmas-bulb-warm {
-  --bulb-color: #FFF2CC;
-  --bulb-glow: rgba(255, 240, 185, 0.85);
+  --bulb-color: #FFE9A3;
+  --bulb-glow: rgba(247, 202, 116, 0.88);
 }
 
 @keyframes xmasTwinkle {
   0%, 100% {
     opacity: 0.42;
-    transform: scale(0.88);
+    transform: scale(0.86);
     filter: brightness(0.85);
   }
   50% {
     opacity: 1;
-    transform: scale(1.08);
-    filter: brightness(1.18);
+    transform: scale(1.12);
+    filter: brightness(1.22);
   }
 }
 
@@ -2678,7 +2684,7 @@ img.img-fallback {
   height: 165px;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.74;
+  opacity: 0.78;
 }
 
 .winter-corner-left {
@@ -2706,24 +2712,14 @@ img.img-fallback {
   100% { transform: rotate(2deg); }
 }
 
-/* Reduced Motion Accessibility */
+/* Reduced Motion Accessibility (preserve explicit seasonal snow & lights) */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
   .reveal {
     opacity: 1 !important;
     transform: none !important;
-  }
-  .winter-snow-layer {
-    display: none;
   }
 }
 

@@ -1765,19 +1765,18 @@
   }
 
   function initChristmasAtmosphere() {
-    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isMobile = window.innerWidth <= 720;
 
     // 1. Subtle twinkling Christmas fairy lights under navbar
     const lightsEl = document.getElementById('xmasLights');
     if (lightsEl) {
-      const bulbCount = isMobile ? 11 : 22;
+      const bulbCount = isMobile ? 12 : 24;
       const palette = ['gold', 'red', 'green', 'warm'];
       const lightsFrag = document.createDocumentFragment();
       for (let i = 0; i < bulbCount; i += 1) {
         const bulb = document.createElement('span');
         bulb.className = `xmas-bulb xmas-bulb-${palette[i % palette.length]}`;
-        const dur = (2.1 + (i % 4) * 0.55).toFixed(2);
+        const dur = (1.9 + (i % 4) * 0.5).toFixed(2);
         const delay = (-((i * 0.43) % 2.4)).toFixed(2);
         bulb.style.setProperty('--twinkle-dur', `${dur}s`);
         bulb.style.setProperty('--twinkle-delay', `${delay}s`);
@@ -1787,26 +1786,27 @@
       lightsEl.appendChild(lightsFrag);
     }
 
-    // 2. Gentle falling winter snowflakes
+    // 2. Crisp falling winter snowflakes (visible on both warm cream & dark backgrounds)
     const snowLayer = document.getElementById('winterSnowLayer');
-    if (!snowLayer || prefersReduced) return;
+    if (!snowLayer) return;
 
     const crystalSvg = `
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-        <line x1="12" y1="2.5" x2="12" y2="21.5" />
-        <line x1="3.8" y1="7.25" x2="20.2" y2="16.75" />
-        <line x1="3.8" y1="16.75" x2="20.2" y2="7.25" />
-        <path d="M9.6 5.2L12 7.4L14.4 5.2M9.6 18.8L12 16.6L14.4 18.8" />
-        <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="12" y1="2" x2="12" y2="22" />
+        <line x1="3.4" y1="7" x2="20.6" y2="17" />
+        <line x1="3.4" y1="17" x2="20.6" y2="7" />
+        <path d="M9.4 4.8L12 7.2L14.6 4.8M9.4 19.2L12 16.8L14.6 19.2" />
+        <path d="M5.4 10.6L8 9.6L7.4 7M18.6 13.4L16 14.4L16.6 17" />
+        <circle cx="12" cy="12" r="2.2" fill="#FFFFFF" stroke="currentColor" stroke-width="1.2" />
       </svg>`;
 
     const softDotSvg = `
       <svg viewBox="0 0 16 16" fill="none">
-        <circle cx="8" cy="8" r="5" fill="currentColor" opacity="0.88" />
-        <circle cx="8" cy="8" r="7.5" fill="currentColor" opacity="0.22" />
+        <circle cx="8" cy="8" r="6.5" fill="currentColor" opacity="0.4" />
+        <circle cx="8" cy="8" r="4.2" fill="#FFFFFF" stroke="currentColor" stroke-width="1.2" />
       </svg>`;
 
-    const count = isMobile ? 12 : 24;
+    const count = isMobile ? 16 : 30;
     const frag = document.createDocumentFragment();
 
     for (let i = 0; i < count; i += 1) {
@@ -1814,15 +1814,15 @@
       const isCrystal = i % 3 !== 2;
       flake.className = `snow-flake ${isCrystal ? 'snow-crystal' : 'snow-dot'}`;
 
-      const x = ((i * 100) / count + ((i % 4) * 3 - 4.5)).toFixed(1);
+      const x = ((i * 100) / count + ((i % 4) * 2.8 - 4)).toFixed(1);
       const size = isCrystal
-        ? (isMobile ? 11 + (i % 3) * 3 : 13 + (i % 4) * 3)
-        : (isMobile ? 6 + (i % 3) * 2 : 7 + (i % 4) * 2);
-      const fallDur = (isMobile ? 11 : 10) + (i % 6) * 2.1;
-      const fallDelay = -((i * 1.45) % fallDur);
-      const swayDur = 3.2 + (i % 4) * 0.7;
-      const driftX = (i % 2 === 0 ? 1 : -1) * (18 + (i % 4) * 11);
-      const opacity = isCrystal ? (isMobile ? 0.65 : 0.8) : (isMobile ? 0.55 : 0.72);
+        ? (isMobile ? 14 + (i % 3) * 3 : 16 + (i % 4) * 3)
+        : (isMobile ? 8 + (i % 3) * 2 : 9 + (i % 4) * 2);
+      const fallDur = (isMobile ? 10 : 9.5) + (i % 6) * 1.9;
+      const fallDelay = -((i * 1.35) % fallDur);
+      const swayDur = 3 + (i % 4) * 0.65;
+      const driftX = (i % 2 === 0 ? 1 : -1) * (20 + (i % 4) * 11);
+      const opacity = isCrystal ? (isMobile ? 0.78 : 0.88) : (isMobile ? 0.7 : 0.82);
 
       flake.style.setProperty('--snow-x', `${Math.max(2, Math.min(97, Number(x)))}%`);
       flake.style.setProperty('--snow-size', `${size}px`);

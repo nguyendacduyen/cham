@@ -1764,72 +1764,84 @@
     });
   }
 
-  function initTetBlossoms() {
-    const layer = document.getElementById('tetPetalsLayer');
-    if (!layer) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const maiSvg = `
-      <svg viewBox="0 0 28 28" fill="none">
-        <circle cx="14" cy="6.5" r="5" fill="#F5B82E"/>
-        <circle cx="21" cy="11.5" r="5" fill="#F5B82E"/>
-        <circle cx="18.5" cy="19.5" r="5" fill="#F7CA74"/>
-        <circle cx="9.5" cy="19.5" r="5" fill="#F5B82E"/>
-        <circle cx="7" cy="11.5" r="5" fill="#F7CA74"/>
-        <circle cx="14" cy="14" r="2.7" fill="#B93122"/>
-      </svg>`;
-
-    const daoSvg = `
-      <svg viewBox="0 0 28 28" fill="none">
-        <circle cx="14" cy="6.5" r="5" fill="#F48FB1"/>
-        <circle cx="21" cy="11.5" r="5" fill="#F9A8D4"/>
-        <circle cx="18.5" cy="19.5" r="5" fill="#F472B6"/>
-        <circle cx="9.5" cy="19.5" r="5" fill="#F9A8D4"/>
-        <circle cx="7" cy="11.5" r="5" fill="#F48FB1"/>
-        <circle cx="14" cy="14" r="2.5" fill="#BE185D"/>
-      </svg>`;
-
-    const leafSvg = `
-      <svg viewBox="0 0 24 24" fill="none">
-        <path d="M19 4C11 4 5 9.5 5 18.5C13.5 18.5 19 13 19 4Z" fill="#65A30D" opacity="0.88"/>
-        <path d="M6 17.5C9.5 14 13.5 10.5 17 6.5" stroke="#ECFCCB" stroke-width="1.2" stroke-linecap="round"/>
-      </svg>`;
-
-    const svgs = [maiSvg, daoSvg, maiSvg, leafSvg];
+  function initChristmasAtmosphere() {
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isMobile = window.innerWidth <= 720;
-    const count = isMobile ? 8 : 18;
+
+    // 1. Subtle twinkling Christmas fairy lights under navbar
+    const lightsEl = document.getElementById('xmasLights');
+    if (lightsEl) {
+      const bulbCount = isMobile ? 11 : 22;
+      const palette = ['gold', 'red', 'green', 'warm'];
+      const lightsFrag = document.createDocumentFragment();
+      for (let i = 0; i < bulbCount; i += 1) {
+        const bulb = document.createElement('span');
+        bulb.className = `xmas-bulb xmas-bulb-${palette[i % palette.length]}`;
+        const dur = (2.1 + (i % 4) * 0.55).toFixed(2);
+        const delay = (-((i * 0.43) % 2.4)).toFixed(2);
+        bulb.style.setProperty('--twinkle-dur', `${dur}s`);
+        bulb.style.setProperty('--twinkle-delay', `${delay}s`);
+        lightsFrag.appendChild(bulb);
+      }
+      lightsEl.innerHTML = '';
+      lightsEl.appendChild(lightsFrag);
+    }
+
+    // 2. Gentle falling winter snowflakes
+    const snowLayer = document.getElementById('winterSnowLayer');
+    if (!snowLayer || prefersReduced) return;
+
+    const crystalSvg = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+        <line x1="12" y1="2.5" x2="12" y2="21.5" />
+        <line x1="3.8" y1="7.25" x2="20.2" y2="16.75" />
+        <line x1="3.8" y1="16.75" x2="20.2" y2="7.25" />
+        <path d="M9.6 5.2L12 7.4L14.4 5.2M9.6 18.8L12 16.6L14.4 18.8" />
+        <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
+      </svg>`;
+
+    const softDotSvg = `
+      <svg viewBox="0 0 16 16" fill="none">
+        <circle cx="8" cy="8" r="5" fill="currentColor" opacity="0.88" />
+        <circle cx="8" cy="8" r="7.5" fill="currentColor" opacity="0.22" />
+      </svg>`;
+
+    const count = isMobile ? 12 : 24;
     const frag = document.createDocumentFragment();
 
     for (let i = 0; i < count; i += 1) {
-      const wrap = document.createElement('span');
-      wrap.className = 'tet-petal';
+      const flake = document.createElement('span');
+      const isCrystal = i % 3 !== 2;
+      flake.className = `snow-flake ${isCrystal ? 'snow-crystal' : 'snow-dot'}`;
 
-      const x = ((i * 100) / count + ((i % 3) * 4 - 4)).toFixed(1);
-      const size = isMobile ? 13 + (i % 4) * 2 : 15 + (i % 5) * 3;
-      const fallDur = (isMobile ? 10 : 9.5) + (i % 5) * 1.8;
-      const fallDelay = -((i * 1.35) % fallDur);
-      const swayDur = 2.8 + (i % 4) * 0.65;
-      const driftX = (i % 2 === 0 ? 1 : -1) * (24 + (i % 4) * 12);
-      const opacity = isMobile ? 0.58 : 0.76;
+      const x = ((i * 100) / count + ((i % 4) * 3 - 4.5)).toFixed(1);
+      const size = isCrystal
+        ? (isMobile ? 11 + (i % 3) * 3 : 13 + (i % 4) * 3)
+        : (isMobile ? 6 + (i % 3) * 2 : 7 + (i % 4) * 2);
+      const fallDur = (isMobile ? 11 : 10) + (i % 6) * 2.1;
+      const fallDelay = -((i * 1.45) % fallDur);
+      const swayDur = 3.2 + (i % 4) * 0.7;
+      const driftX = (i % 2 === 0 ? 1 : -1) * (18 + (i % 4) * 11);
+      const opacity = isCrystal ? (isMobile ? 0.65 : 0.8) : (isMobile ? 0.55 : 0.72);
 
-      wrap.style.setProperty('--petal-x', `${Math.max(2, Math.min(97, Number(x)))}%`);
-      wrap.style.setProperty('--petal-size', `${size}px`);
-      wrap.style.setProperty('--fall-dur', `${fallDur}s`);
-      wrap.style.setProperty('--fall-delay', `${fallDelay.toFixed(2)}s`);
-      wrap.style.setProperty('--sway-dur', `${swayDur}s`);
-      wrap.style.setProperty('--sway-delay', `${(-(i * 0.5)).toFixed(2)}s`);
-      wrap.style.setProperty('--drift-x', `${driftX}px`);
-      wrap.style.setProperty('--petal-opacity', `${opacity}`);
+      flake.style.setProperty('--snow-x', `${Math.max(2, Math.min(97, Number(x)))}%`);
+      flake.style.setProperty('--snow-size', `${size}px`);
+      flake.style.setProperty('--fall-dur', `${fallDur}s`);
+      flake.style.setProperty('--fall-delay', `${fallDelay.toFixed(2)}s`);
+      flake.style.setProperty('--sway-dur', `${swayDur}s`);
+      flake.style.setProperty('--sway-delay', `${(-(i * 0.55)).toFixed(2)}s`);
+      flake.style.setProperty('--drift-x', `${driftX}px`);
+      flake.style.setProperty('--snow-opacity', `${opacity}`);
 
       const inner = document.createElement('span');
-      inner.className = 'tet-petal-inner';
-      inner.innerHTML = svgs[i % svgs.length];
-      wrap.appendChild(inner);
-      frag.appendChild(wrap);
+      inner.className = 'snow-flake-inner';
+      inner.innerHTML = isCrystal ? crystalSvg : softDotSvg;
+      flake.appendChild(inner);
+      frag.appendChild(flake);
     }
 
-    layer.innerHTML = '';
-    layer.appendChild(frag);
+    snowLayer.innerHTML = '';
+    snowLayer.appendChild(frag);
   }
 
   async function init() {
@@ -1840,7 +1852,7 @@
     renderProducts();
     renderReviews();
     renderCart();
-    initTetBlossoms();
+    initChristmasAtmosphere();
     setupScrollReveal(document);
     startCountdown();
     bindEvents();

@@ -34,6 +34,11 @@
     "desc": "Từng thớ thịt bò thăn và ức gà tươi tuyển chọn mỗi sáng, tẩm ướp thảo mộc gia truyền suốt 12 giờ rồi sấy chậm thủ công — giữ trọn vị ngọt tự nhiên, thơm nồng lá chanh và cay dịu nơi đầu lưỡi.",
     "image": "https://images.pexels.com/photos/16571601/pexels-photo-16571601/free-photo-of-top-view-of-meat-and-chili.jpeg?auto=compress&cs=tinysrgb&w=1600"
   },
+  "menu": {
+    "kicker": "Thực đơn tinh tuyển",
+    "title": "Tuyệt phẩm Khô Bò & Khô Gà Thủ Công",
+    "subtitle": "Chọn trọng lượng phù hợp cho nhu cầu nhâm nhi, đãi tiệc hoặc biếu tặng. Mua càng nhiều, ưu đãi càng sâu."
+  },
   "story": {
     "kicker": "Câu chuyện Chạm",
     "title": "Khi món ăn vặt trở thành tác phẩm thủ công",
@@ -41,6 +46,9 @@
     "quote": "“Một mẻ khô ngon không nằm ở sự vội vã — mà ở sự kiên nhẫn lắng nghe từng thớ thịt thấm đẫm hương sả, ớt và nắng gió.”",
     "quoteAuthor": "— Nhà sáng lập Chạm",
     "image": "https://images.pexels.com/photos/32281630/pexels-photo-32281630/free-photo-of-assorted-spices-in-black-bowls-flat-lay.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    "images": [
+      "https://images.pexels.com/photos/32281630/pexels-photo-32281630/free-photo-of-assorted-spices-in-black-bowls-flat-lay.jpeg?auto=compress&cs=tinysrgb&w=1200"
+    ],
     "steps": [
       {
         "num": "01",

@@ -10,7 +10,13 @@
     completed: { text: 'Hoàn thành', cls: 'st-completed' },
     cancelled: { text: 'Đã hủy', cls: 'st-cancelled' }
   };
-  const CAT_LABELS = { 'kho-bo': 'Khô Bò', 'kho-ga': 'Khô Gà', combo: 'Combo Quà Tặng', 'gio-qua-tet': 'Giỏ Quà Tết' };
+  const CAT_LABELS = { 'kho-bo': 'Khô Bò', 'kho-ga': 'Khô Gà', 'kho-heo': 'Khô Heo', combo: 'Combo Quà Tặng', 'gio-qua-tet': 'Giỏ Quà Tết' };
+  const DEFAULT_MENU = {
+    kicker: 'Thực đơn tinh tuyển',
+    title: 'Tuyệt phẩm Khô Bò & Khô Gà Thủ Công',
+    subtitle: 'Chọn trọng lượng phù hợp cho nhu cầu nhâm nhi, đãi tiệc hoặc biếu tặng. Mua càng nhiều, ưu đãi càng sâu.'
+  };
+  const MAX_STORY_IMAGES = 8;
   const TAB_TITLES = {
     dashboard: 'Tổng quan',
     products: 'Sản phẩm & Giá',
@@ -226,7 +232,7 @@
       <div class="kpi-card">
         <div class="kpi-label">Sản phẩm đang bán</div>
         <div class="kpi-value">${products.filter((p) => p.inStock !== false).length}/${products.length}</div>
-        <div class="kpi-sub">Khô bò, khô gà &amp; combo</div>
+        <div class="kpi-sub">Khô bò, khô gà, khô heo &amp; quà tặng</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Đánh giá khách hàng</div>
@@ -384,14 +390,19 @@
     $('heroTitleInput').value = hero.titleHtml || '';
     $('heroDescInput').value = hero.desc || '';
 
+    const menu = state.storeData.menu || {};
+    $('menuKickerInput').value = menu.kicker ?? DEFAULT_MENU.kicker;
+    $('menuTitleInput').value = menu.title ?? DEFAULT_MENU.title;
+    $('menuSubtitleInput').value = menu.subtitle ?? DEFAULT_MENU.subtitle;
+
     const story = state.storeData.story || {};
     $('storyTitleInput').value = story.title || '';
-    const storyImg = story.image || state.storeData.storyImage || '';
-    $('storyImageInput').value = storyImg;
-    setUploaderPreview($('storyImagePreview'), storyImg);
-    $('storyImageUploadStatus').textContent = '';
-    $('storyImageUploadStatus').className = 'upload-status';
+    ensureStoryImages();
+    renderStoryImagesEditor();
+    $('storyImagesUploadStatus').textContent = '';
+    $('storyImagesUploadStatus').className = 'upload-status';
     $('storyImageUrlDetails').open = false;
+    if ($('storyImageUrlAddInput')) $('storyImageUrlAddInput').value = '';
     $('storyLeadInput').value = story.lead || '';
     $('storyQuoteInput').value = story.quote || '';
     $('storyQuoteAuthorInput').value = story.quoteAuthor || '';
@@ -460,6 +471,7 @@
 
     s.brandName = $('setBrandName').value.trim() || 'Chạm';
     s.tagline = $('setTagline').value.trim() || 'Khô Bò & Khô Gà Thủ Công';
+    state.storeData.tagline = s.tagline;
     s.hotlineDisplay = $('setHotlineDisplay').value.trim() || '0325 331 020';
     s.hotlineTel = s.hotlineDisplay.replace(/\s+/g, '');
     s.email = $('setEmail').value.trim();
@@ -473,10 +485,16 @@
     hero.titleHtml = $('heroTitleInput').value.trim();
     hero.desc = $('heroDescInput').value.trim();
 
+    state.storeData.menu = {
+      kicker: $('menuKickerInput').value.trim(),
+      title: $('menuTitleInput').value.trim() || DEFAULT_MENU.title,
+      subtitle: $('menuSubtitleInput').value.trim()
+    };
+
     const story = (state.storeData.story = state.storeData.story || {});
     story.title = $('storyTitleInput').value.trim();
-    story.image = $('storyImageInput').value.trim();
-    state.storeData.storyImage = story.image;
+    story.images = ensureStoryImages();
+    syncStoryImageFields();
     story.lead = $('storyLeadInput').value.trim();
     story.quote = $('storyQuoteInput').value.trim();
     story.quoteAuthor = $('storyQuoteAuthorInput').value.trim();
@@ -617,6 +635,36 @@
     }
   }
 
+  async function uploadSingleImageFile(file) {
+    if (!file) return { ok: false, error: 'Chưa chọn tệp ảnh.' };
+    const mime = String(file.type || '').toLowerCase();
+    const isAllowedFile = !mime || mime.startsWith('image/') || IMAGE_EXT_RE.test(file.name || '');
+    if (!isAllowedFile) {
+      return { ok: false, error: 'Vui lòng chọn tệp hình ảnh (JPG, PNG, WebP, HEIC...)' };
+    }
+
+    const readyFile = await compressImageFile(file);
+    if (readyFile.size > MAX_UPLOAD_BYTES) {
+      return { ok: false, error: 'Ảnh vượt quá 3.8 MB sau khi nén, vui lòng chọn ảnh nhẹ hơn.' };
+    }
+
+    const form = new FormData();
+    form.append('file', readyFile, readyFile.name || 'upload.jpg');
+    const res = await apiFetch('/api/upload', { method: 'POST', body: form });
+
+    if (res.status === 401) {
+      toast('Phiên đăng nhập hết hạn, vui lòng đăng nhập lại');
+      logout();
+      return { ok: false, unauthorized: true, error: 'Phiên đăng nhập hết hạn.' };
+    }
+
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || !json.ok || !json.url) {
+      return { ok: false, error: json.error || 'Tải ảnh lên thất bại.' };
+    }
+    return { ok: true, url: json.url };
+  }
+
   function bindImageUploader({ boxId, fileInputId, urlInputId, previewId, statusId, markDirty }) {
     const box = $(boxId);
     const fileInput = $(fileInputId);
@@ -655,36 +703,18 @@
       statusEl.className = 'upload-status';
 
       try {
-        const readyFile = await compressImageFile(file);
-        if (readyFile.size > MAX_UPLOAD_BYTES) {
+        const result = await uploadSingleImageFile(file);
+        if (result.unauthorized) return;
+        if (!result.ok) {
           setUploaderPreview(preview, prevUrl);
-          statusEl.textContent = 'Ảnh quá lớn (tối đa 3.8 MB sau khi nén).';
+          statusEl.textContent = result.error;
           statusEl.className = 'upload-status err';
-          toast('Ảnh vượt quá 3.8 MB, vui lòng chọn ảnh nhẹ hơn');
+          toast(result.error);
           return;
         }
 
-        const form = new FormData();
-        form.append('file', readyFile, readyFile.name || 'upload.jpg');
-        const res = await apiFetch('/api/upload', { method: 'POST', body: form });
-
-        if (res.status === 401) {
-          toast('Phiên đăng nhập hết hạn, vui lòng đăng nhập lại');
-          logout();
-          return;
-        }
-
-        const json = await res.json().catch(() => ({}));
-        if (!res.ok || !json.ok || !json.url) {
-          setUploaderPreview(preview, prevUrl);
-          statusEl.textContent = json.error || 'Tải ảnh lên thất bại.';
-          statusEl.className = 'upload-status err';
-          toast(json.error || 'Tải ảnh lên thất bại');
-          return;
-        }
-
-        urlInput.value = json.url;
-        setUploaderPreview(preview, json.url);
+        urlInput.value = result.url;
+        setUploaderPreview(preview, result.url);
         statusEl.textContent = '✓ Đã tải ảnh lên thành công';
         statusEl.className = 'upload-status ok';
         if (markDirty) setDirty(true);
@@ -727,6 +757,194 @@
       setUploaderPreview(preview, e.target.value.trim());
       statusEl.textContent = '';
       statusEl.className = 'upload-status';
+    });
+  }
+
+  function ensureStoryImages() {
+    if (!state.storeData) return [];
+    const story = (state.storeData.story = state.storeData.story || {});
+    if (!Array.isArray(story.images)) {
+      const primary = String(story.image || state.storeData.storyImage || '').trim();
+      story.images = primary ? [primary] : [];
+    } else {
+      story.images = story.images.map((u) => String(u || '').trim()).filter(Boolean);
+    }
+    return story.images;
+  }
+
+  function syncStoryImageFields() {
+    if (!state.storeData) return;
+    const imgs = ensureStoryImages();
+    state.storeData.story.image = imgs[0] || '';
+    state.storeData.storyImage = imgs[0] || '';
+    state.storeData.storyImageSecondary = imgs[1] || '';
+  }
+
+  function renderStoryImagesEditor() {
+    const listEl = $('storyImagesList');
+    if (!listEl) return;
+    const imgs = ensureStoryImages();
+    if (imgs.length === 0) {
+      listEl.innerHTML = '<div class="story-gallery-empty">Chưa có ảnh nào. Bấm "Thêm ảnh từ máy / điện thoại" hoặc kéo thả 2+ ảnh vào đây.</div>';
+      return;
+    }
+    listEl.innerHTML = imgs.map((url, idx) => `
+      <div class="story-thumb-card">
+        <div class="story-thumb-media">
+          <img src="${esc(url)}" alt="Ảnh Câu chuyện ${idx + 1}" />
+          <span class="story-thumb-badge">Ảnh ${idx + 1}</span>
+        </div>
+        <div class="story-thumb-actions">
+          <button type="button" class="btn btn-secondary btn-sm" data-story-img-move="${idx}" data-dir="-1" title="Đưa lên trước" ${idx === 0 ? 'disabled' : ''}>&larr;</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-story-img-move="${idx}" data-dir="1" title="Đưa xuống sau" ${idx === imgs.length - 1 ? 'disabled' : ''}>&rarr;</button>
+          <button type="button" class="btn btn-danger-outline btn-sm" data-story-img-del="${idx}">Xóa</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function bindStoryGalleryUploader() {
+    const box = $('storyGalleryUploader');
+    const fileInput = $('storyImagesFile');
+    const statusEl = $('storyImagesUploadStatus');
+    const listEl = $('storyImagesList');
+    const urlInput = $('storyImageUrlAddInput');
+    const urlAddBtn = $('storyImageUrlAddBtn');
+    if (!box || !fileInput || !statusEl || !listEl) return;
+
+    const handleFiles = async (fileList) => {
+      const files = Array.from(fileList || []).filter(Boolean);
+      if (!files.length) return;
+      const imgs = ensureStoryImages();
+      const remaining = MAX_STORY_IMAGES - imgs.length;
+      if (remaining <= 0) {
+        toast(`Tối đa ${MAX_STORY_IMAGES} ảnh cho Câu chuyện thương hiệu. Hãy xóa bớt trước khi thêm.`);
+        return;
+      }
+      const batch = files.slice(0, remaining);
+      if (files.length > remaining) {
+        toast(`Chỉ thêm được ${remaining} ảnh nữa (tối đa ${MAX_STORY_IMAGES} ảnh).`);
+      }
+
+      box.classList.add('uploading');
+      statusEl.className = 'upload-status';
+      let uploadedCount = 0;
+      let lastError = '';
+
+      try {
+        for (let i = 0; i < batch.length; i += 1) {
+          statusEl.textContent = `Đang tối ưu & tải ảnh ${i + 1}/${batch.length}...`;
+          const result = await uploadSingleImageFile(batch[i]);
+          if (result.unauthorized) return;
+          if (!result.ok) {
+            lastError = result.error || 'Tải ảnh thất bại.';
+            continue;
+          }
+          imgs.push(result.url);
+          uploadedCount += 1;
+          syncStoryImageFields();
+          renderStoryImagesEditor();
+          setDirty(true);
+        }
+
+        if (uploadedCount > 0) {
+          statusEl.textContent = lastError
+            ? `✓ Đã tải ${uploadedCount}/${batch.length} ảnh (${lastError})`
+            : `✓ Đã thêm ${uploadedCount} ảnh thành công`;
+          statusEl.className = lastError ? 'upload-status err' : 'upload-status ok';
+          toast(`Đã thêm ${uploadedCount} ảnh vào Câu chuyện thương hiệu`);
+        } else if (lastError) {
+          statusEl.textContent = lastError;
+          statusEl.className = 'upload-status err';
+          toast(lastError);
+        }
+      } catch {
+        statusEl.textContent = 'Lỗi kết nối khi tải ảnh lên.';
+        statusEl.className = 'upload-status err';
+        toast('Không tải được ảnh lên máy chủ');
+      } finally {
+        box.classList.remove('uploading');
+      }
+    };
+
+    fileInput.addEventListener('change', (e) => {
+      const files = e.target.files;
+      if (files && files.length) handleFiles(files);
+      e.target.value = '';
+    });
+
+    ['dragenter', 'dragover'].forEach((evt) => {
+      box.addEventListener(evt, (e) => {
+        e.preventDefault();
+        box.classList.add('dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach((evt) => {
+      box.addEventListener(evt, (e) => {
+        e.preventDefault();
+        box.classList.remove('dragover');
+      });
+    });
+    box.addEventListener('drop', (e) => {
+      const files = e.dataTransfer?.files;
+      if (files && files.length) handleFiles(files);
+    });
+
+    const addUrl = () => {
+      const val = String(urlInput?.value || '').trim();
+      if (!val) {
+        toast('Vui lòng nhập đường dẫn ảnh');
+        return;
+      }
+      const imgs = ensureStoryImages();
+      if (imgs.length >= MAX_STORY_IMAGES) {
+        toast(`Tối đa ${MAX_STORY_IMAGES} ảnh cho Câu chuyện thương hiệu`);
+        return;
+      }
+      imgs.push(val);
+      urlInput.value = '';
+      syncStoryImageFields();
+      renderStoryImagesEditor();
+      setDirty(true);
+      statusEl.textContent = '✓ Đã thêm ảnh từ đường dẫn';
+      statusEl.className = 'upload-status ok';
+    };
+
+    if (urlAddBtn) urlAddBtn.addEventListener('click', addUrl);
+    if (urlInput) {
+      urlInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addUrl();
+        }
+      });
+    }
+
+    listEl.addEventListener('click', (e) => {
+      const moveBtn = e.target.closest('[data-story-img-move]');
+      if (moveBtn) {
+        const idx = Number(moveBtn.dataset.storyImgMove);
+        const dir = Number(moveBtn.dataset.dir);
+        const imgs = ensureStoryImages();
+        const targetIdx = idx + dir;
+        if (targetIdx >= 0 && targetIdx < imgs.length) {
+          [imgs[idx], imgs[targetIdx]] = [imgs[targetIdx], imgs[idx]];
+          syncStoryImageFields();
+          renderStoryImagesEditor();
+          setDirty(true);
+        }
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-story-img-del]');
+      if (delBtn) {
+        const idx = Number(delBtn.dataset.storyImgDel);
+        const imgs = ensureStoryImages();
+        imgs.splice(idx, 1);
+        syncStoryImageFields();
+        renderStoryImagesEditor();
+        setDirty(true);
+      }
     });
   }
 
@@ -952,14 +1170,7 @@
       statusId: 'heroImageUploadStatus',
       markDirty: true
     });
-    bindImageUploader({
-      boxId: 'storyImageUploader',
-      fileInputId: 'storyImageFile',
-      urlInputId: 'storyImageInput',
-      previewId: 'storyImagePreview',
-      statusId: 'storyImageUploadStatus',
-      markDirty: true
-    });
+    bindStoryGalleryUploader();
 
     $('prodCategory').addEventListener('change', syncSpicyFieldVisibility);
     $('addVariantRowBtn').addEventListener('click', () => addVariantRow());

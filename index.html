@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=202604b" />
+  <link rel="stylesheet" href="styles.css?v=202604c" />
 </head>
 <body>
   <!-- Tết Falling Mai / Đào Blossoms & Spring Leaves -->
@@ -298,9 +298,9 @@
     <section class="section products-section" id="san-pham">
       <div class="container">
         <div class="section-header">
-          <span class="section-kicker">Thực đơn tinh tuyển</span>
-          <h2 class="section-title">Tuyệt phẩm Khô Bò &amp; Khô Gà Thủ Công</h2>
-          <p class="section-subtitle">
+          <span class="section-kicker" id="menuKicker">Thực đơn tinh tuyển</span>
+          <h2 class="section-title" id="menuTitle">Tuyệt phẩm Khô Bò &amp; Khô Gà Thủ Công</h2>
+          <p class="section-subtitle" id="menuSubtitle">
             Chọn trọng lượng phù hợp cho nhu cầu nhâm nhi, đãi tiệc hoặc biếu tặng. Mua càng nhiều, ưu đãi càng sâu.
           </p>
         </div>
@@ -314,6 +314,9 @@
           </button>
           <button type="button" class="tab-btn" role="tab" aria-selected="false" data-category="kho-ga">
             Khô Gà
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-category="kho-heo">
+            Khô Heo
           </button>
           <button type="button" class="tab-btn" role="tab" aria-selected="false" data-category="combo">
             Combo Quà Tặng
@@ -388,8 +391,10 @@
       <div class="container">
         <div class="story-grid">
           <div class="story-visual">
-            <div class="story-image-wrap">
-              <img id="storyImage" src="https://images.pexels.com/photos/32281630/pexels-photo-32281630/free-photo-of-assorted-spices-in-black-bowls-flat-lay.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Quy trình chế biến thủ công Chạm" class="story-img" />
+            <div class="story-gallery count-1" id="storyGallery">
+              <div class="story-image-wrap">
+                <img id="storyImage" src="https://images.pexels.com/photos/32281630/pexels-photo-32281630/free-photo-of-assorted-spices-in-black-bowls-flat-lay.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Quy trình chế biến thủ công Chạm" class="story-img" />
+              </div>
             </div>
             <div class="story-quote-card">
               <p id="storyQuote">“Một mẻ khô ngon không nằm ở sự vội vã — mà ở sự kiên nhẫn lắng nghe từng thớ thịt thấm đẫm hương sả, ớt và nắng gió.”</p>
@@ -539,7 +544,7 @@
           </span>
         </a>
         <p class="footer-desc">
-          Chế tác từng mẻ khô bò và khô gà thơm ngon chuẩn sạch từ 100% thịt tươi và thảo mộc tự nhiên Việt Nam.
+          Chế tác từng mẻ khô bò, khô gà và khô heo thơm ngon chuẩn sạch từ 100% thịt tươi và thảo mộc tự nhiên Việt Nam.
         </p>
         <div class="footer-cert">
           <span>✓ Chuẩn ATVSTP</span>
@@ -550,7 +555,7 @@
       <div class="footer-col footer-col-explore">
         <h4>Khám phá</h4>
         <ul>
-          <li><a href="#san-pham">Thực đơn Khô Bò &amp; Khô Gà</a></li>
+          <li><a href="#san-pham">Thực đơn đặc sản</a></li>
           <li><a href="#combo">Combo Quà Tặng Tiết Kiệm</a></li>
           <li><a href="#cau-chuyen">Câu chuyện Chạm</a></li>
           <li><a href="#danh-gia">Đánh giá khách hàng</a></li>
@@ -779,6 +784,6 @@
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script src="app.js?v=202604b"></script>
+  <script src="app.js?v=202604c"></script>
 </body>
 </html>

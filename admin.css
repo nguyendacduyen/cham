@@ -197,6 +197,23 @@ a { color: inherit; text-decoration: none; }
 .url-fallback-box summary { font-size: 0.78rem; color: var(--muted); cursor: pointer; user-select: none; }
 .url-fallback-box summary:hover { color: var(--chili); }
 .url-fallback-box[open] summary { margin-bottom: 6px; }
+.url-add-row { display: flex; gap: 8px; align-items: center; }
+.url-add-row .input { flex: 1; }
+.gallery-uploader { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1.5px dashed var(--border); border-radius: 14px; background: var(--bg); transition: border-color 0.2s, background-color 0.2s; }
+.gallery-uploader.dragover { border-color: var(--chili); background: #FFF1EE; }
+.gallery-uploader.uploading { opacity: 0.78; pointer-events: none; }
+.gallery-uploader-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.story-gallery-admin { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-top: 2px; }
+.story-gallery-empty { grid-column: 1 / -1; text-align: center; padding: 20px; border: 1px dashed var(--border); border-radius: 12px; color: var(--muted); font-size: 0.84rem; }
+.story-thumb-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+.story-thumb-media { position: relative; aspect-ratio: 16 / 10; background: #2D1D16; }
+.story-thumb-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.story-thumb-badge { position: absolute; top: 8px; left: 8px; background: rgba(28,20,16,0.82); color: #fff; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.story-thumb-actions { display: flex; gap: 6px; padding: 8px; border-top: 1px solid var(--border); background: #FCF9F5; }
+.story-thumb-actions .btn { min-height: 32px; padding: 6px 8px; }
+.story-thumb-actions [data-story-img-move] { flex: 0 0 36px; }
+.story-thumb-actions [data-story-img-del] { flex: 1; }
+.story-thumb-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
 .variants-list { display: flex; flex-direction: column; gap: 10px; }
 .variant-row { display: grid; grid-template-columns: 1fr 1fr 1fr auto auto; gap: 8px; align-items: end; background: var(--bg); padding: 10px; border-radius: 12px; border: 1px solid var(--border); }
 .var-field { display: flex; flex-direction: column; gap: 4px; }
@@ -227,5 +244,6 @@ a { color: inherit; text-decoration: none; }
   .img-uploader { flex-direction: column; align-items: stretch; }
   .uploader-preview-box, .uploader-preview-box.banner { width: 100%; height: 150px; }
   .upload-pick-btn { width: 100%; }
+  .url-add-row { flex-direction: column; align-items: stretch; }
   .btn, .nav-tab, .pill-tab, .icon-btn { min-height: 44px; }
 }

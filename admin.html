@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="admin.css?v=202604b" />
+  <link rel="stylesheet" href="admin.css?v=202604c" />
 </head>
 <body>
   <!-- Login Gate -->
@@ -111,7 +111,7 @@
           <div class="quick-links-grid">
             <button type="button" class="quick-card" data-goto-tab="products">
               <strong>Chỉnh giá &amp; món mới</strong>
-              <span>Thêm/sửa/xóa khô bò, khô gà, giá 250g/500g/1kg</span>
+              <span>Thêm/sửa/xóa khô bò, khô gà, khô heo, giá 250g/500g/1kg</span>
             </button>
             <button type="button" class="quick-card" data-goto-tab="cart-promo">
               <strong>Chỉnh giỏ hàng &amp; mã giảm giá</strong>
@@ -119,7 +119,7 @@
             </button>
             <button type="button" class="quick-card" data-goto-tab="content">
               <strong>Sửa bài viết &amp; ảnh bìa</strong>
-              <span>Cập nhật tiêu đề Hero, Câu chuyện &amp; FAQ</span>
+              <span>Cập nhật tiêu đề Hero, Thực đơn, Câu chuyện &amp; FAQ</span>
             </button>
           </div>
         </section>
@@ -133,6 +133,7 @@
                 <option value="all">Tất cả danh mục</option>
                 <option value="kho-bo">Khô Bò</option>
                 <option value="kho-ga">Khô Gà</option>
+                <option value="kho-heo">Khô Heo</option>
                 <option value="combo">Combo Quà Tặng</option>
                 <option value="gio-qua-tet">Giỏ Quà Tết</option>
               </select>
@@ -251,6 +252,25 @@
           </div>
 
           <div class="card">
+            <h3>Tiêu đề khu vực Thực đơn / Sản phẩm</h3>
+            <p class="card-sub">Chỉnh dòng chữ hiển thị phía trên danh sách sản phẩm trên trang chủ (VD: "Tuyệt phẩm Khô Bò &amp; Khô Gà Thủ Công").</p>
+            <div class="form-grid">
+              <div class="field full">
+                <label for="menuKickerInput">Dòng chữ nhỏ phía trên (Kicker)</label>
+                <input type="text" id="menuKickerInput" class="input" placeholder="Thực đơn tinh tuyển" />
+              </div>
+              <div class="field full">
+                <label for="menuTitleInput">Tiêu đề chính khu vực Thực đơn</label>
+                <input type="text" id="menuTitleInput" class="input" placeholder="Tuyệt phẩm Khô Bò, Khô Gà &amp; Khô Heo Thủ Công" />
+              </div>
+              <div class="field full">
+                <label for="menuSubtitleInput">Mô tả dưới tiêu đề Thực đơn</label>
+                <textarea id="menuSubtitleInput" class="input" rows="2" placeholder="Chọn trọng lượng phù hợp cho nhu cầu nhâm nhi, đãi tiệc hoặc biếu tặng..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
             <h3>Câu chuyện thương hiệu &amp; 3 bước chế tác</h3>
             <div class="form-grid">
               <div class="field full">
@@ -258,24 +278,24 @@
                 <input type="text" id="storyTitleInput" class="input" />
               </div>
               <div class="field full">
-                <label>Hình ảnh Câu chuyện thương hiệu</label>
-                <div class="img-uploader" id="storyImageUploader">
-                  <div class="uploader-preview-box banner is-empty">
-                    <img id="storyImagePreview" class="uploader-preview banner" alt="Xem trước ảnh Câu chuyện" />
-                    <span class="uploader-placeholder" aria-hidden="true"><span>📷</span><span>Chưa có ảnh</span></span>
-                  </div>
-                  <div class="uploader-meta">
-                    <label for="storyImageFile" class="btn btn-primary btn-sm upload-pick-btn">
-                      <span>📷 Chọn ảnh từ máy / điện thoại</span>
+                <label>Hình ảnh Câu chuyện thương hiệu (hỗ trợ 2 ảnh hoặc nhiều ảnh)</label>
+                <div class="gallery-uploader" id="storyGalleryUploader">
+                  <div class="gallery-uploader-top">
+                    <label for="storyImagesFile" class="btn btn-primary btn-sm upload-pick-btn">
+                      <span>📷 Thêm ảnh từ máy / điện thoại</span>
                     </label>
-                    <input type="file" id="storyImageFile" class="sr-only-file" accept="image/*" />
-                    <p class="upload-hint">Hỗ trợ JPG, PNG, WebP • Tự động tối ưu dung lượng • Có thể kéo thả ảnh vào đây</p>
-                    <p class="upload-status" id="storyImageUploadStatus"></p>
+                    <input type="file" id="storyImagesFile" class="sr-only-file" accept="image/*" multiple />
+                    <p class="upload-hint">Chọn cùng lúc nhiều ảnh (JPG, PNG, WebP) hoặc kéo thả vào đây • Khuyến nghị 2 ảnh (tối đa 8 ảnh)</p>
                   </div>
+                  <p class="upload-status" id="storyImagesUploadStatus"></p>
+                  <div class="story-gallery-admin" id="storyImagesList"></div>
                 </div>
                 <details class="url-fallback-box" id="storyImageUrlDetails">
-                  <summary>Hoặc dán link ảnh có sẵn (tùy chọn)</summary>
-                  <input type="text" id="storyImageInput" class="input" placeholder="https://... hoặc /media/..." />
+                  <summary>Hoặc thêm link ảnh có sẵn (tùy chọn)</summary>
+                  <div class="url-add-row">
+                    <input type="text" id="storyImageUrlAddInput" class="input" placeholder="https://... hoặc /media/..." />
+                    <button type="button" class="btn btn-secondary btn-sm" id="storyImageUrlAddBtn">+ Thêm link</button>
+                  </div>
                 </details>
               </div>
               <div class="field full">
@@ -380,6 +400,7 @@
             <select id="prodCategory" class="input">
               <option value="kho-bo">Khô Bò</option>
               <option value="kho-ga">Khô Gà</option>
+              <option value="kho-heo">Khô Heo</option>
               <option value="combo">Combo Quà Tặng</option>
               <option value="gio-qua-tet">Giỏ Quà Tết</option>
             </select>
@@ -512,6 +533,6 @@
   </div>
 
   <div class="toast-container" id="adminToastContainer" aria-live="polite"></div>
-  <script src="admin.js?v=202604b"></script>
+  <script src="admin.js?v=202604c"></script>
 </body>
 </html>

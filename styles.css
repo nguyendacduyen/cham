@@ -533,6 +533,7 @@ ul {
   color: var(--text-secondary);
   max-width: 540px;
   margin-bottom: 30px;
+  white-space: pre-line;
 }
 
 .hero-cta-group {
@@ -782,6 +783,17 @@ ul {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 26px;
+}
+
+.products-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 48px 24px;
+  background: var(--bg-surface);
+  border: 1.5px dashed var(--border-subtle);
+  border-radius: 20px;
+  color: var(--text-secondary);
+  font-size: 0.96rem;
 }
 
 .product-card {
@@ -1211,6 +1223,52 @@ ul {
   position: relative;
 }
 
+.story-gallery {
+  display: grid;
+  gap: 14px;
+}
+
+.story-gallery.count-1 {
+  grid-template-columns: 1fr;
+}
+
+.story-gallery.count-2 {
+  grid-template-columns: 1fr;
+}
+
+.story-gallery.count-2 .story-image-wrap {
+  aspect-ratio: 16 / 10;
+  border-radius: 22px;
+}
+
+.story-gallery.count-3 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.story-gallery.count-3 .story-image-wrap {
+  aspect-ratio: 4 / 3;
+  border-radius: 20px;
+}
+
+.story-gallery.count-3 .story-image-wrap:first-child {
+  grid-column: 1 / -1;
+  aspect-ratio: 16 / 10;
+}
+
+.story-gallery.count-many {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.story-gallery.count-many .story-image-wrap {
+  aspect-ratio: 4 / 3;
+  border-radius: 18px;
+}
+
+.story-gallery.count-many.is-odd .story-image-wrap:first-child {
+  grid-column: 1 / -1;
+  aspect-ratio: 16 / 10;
+}
+
 .story-image-wrap {
   border-radius: 26px;
   overflow: hidden;
@@ -1223,6 +1281,11 @@ ul {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.5s var(--ease);
+}
+
+.story-image-wrap:hover .story-img {
+  transform: scale(1.04);
 }
 
 .story-quote-card {
@@ -1236,6 +1299,14 @@ ul {
   border-radius: 18px;
   box-shadow: var(--shadow-lg);
   border-left: 4px solid var(--honey);
+}
+
+.story-visual.has-multi .story-quote-card {
+  position: relative;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  margin-top: 16px;
 }
 
 .story-quote-card p {
@@ -1260,6 +1331,7 @@ ul {
   color: var(--text-secondary);
   font-size: 1rem;
   margin-bottom: 30px;
+  white-space: pre-line;
 }
 
 .craft-steps {

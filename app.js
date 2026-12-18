@@ -41,6 +41,11 @@
       desc: 'Từng thớ thịt bò thăn và ức gà tươi tuyển chọn mỗi sáng, tẩm ướp thảo mộc gia truyền suốt 12 giờ rồi sấy chậm thủ công — giữ trọn vị ngọt tự nhiên, thơm nồng lá chanh và cay dịu nơi đầu lưỡi.',
       image: 'https://images.pexels.com/photos/16571601/pexels-photo-16571601/free-photo-of-top-view-of-meat-and-chili.jpeg?auto=compress&cs=tinysrgb&w=1600'
     },
+    menu: {
+      kicker: 'Thực đơn tinh tuyển',
+      title: 'Tuyệt phẩm Khô Bò & Khô Gà Thủ Công',
+      subtitle: 'Chọn trọng lượng phù hợp cho nhu cầu nhâm nhi, đãi tiệc hoặc biếu tặng. Mua càng nhiều, ưu đãi càng sâu.'
+    },
     story: {
       kicker: 'Câu chuyện Chạm',
       title: 'Khi món ăn vặt trở thành tác phẩm thủ công',
@@ -48,6 +53,9 @@
       quote: '“Một mẻ khô ngon không nằm ở sự vội vã — mà ở sự kiên nhẫn lắng nghe từng thớ thịt thấm đẫm hương sả, ớt và nắng gió.”',
       quoteAuthor: '— Nhà sáng lập Chạm',
       image: 'https://images.pexels.com/photos/32281630/pexels-photo-32281630/free-photo-of-assorted-spices-in-black-bowls-flat-lay.jpeg?auto=compress&cs=tinysrgb&w=1200',
+      images: [
+        'https://images.pexels.com/photos/32281630/pexels-photo-32281630/free-photo-of-assorted-spices-in-black-bowls-flat-lay.jpeg?auto=compress&cs=tinysrgb&w=1200'
+      ],
       steps: [
         {
           num: '01',
@@ -415,9 +423,13 @@
     heroTitle: document.getElementById('heroTitle'),
     heroDesc: document.getElementById('heroDesc'),
     heroImage: document.getElementById('heroImage'),
+    menuKicker: document.getElementById('menuKicker'),
+    menuTitle: document.getElementById('menuTitle'),
+    menuSubtitle: document.getElementById('menuSubtitle'),
     comboImage: document.getElementById('comboImage'),
     comboHighlights: document.getElementById('comboHighlights'),
     storyImage: document.getElementById('storyImage'),
+    storyGallery: document.getElementById('storyGallery'),
     storyKicker: document.getElementById('storyKicker'),
     storyTitle: document.getElementById('storyTitle'),
     storyLead: document.getElementById('storyLead'),
@@ -676,17 +688,34 @@
     if (changed) saveCart();
   }
 
+  function getStoryImages(data) {
+    const story = data?.story || {};
+    if (Array.isArray(story.images)) {
+      const cleaned = story.images.map((u) => String(u || '').trim()).filter(Boolean);
+      if (cleaned.length > 0) return cleaned;
+    }
+    const primary = String(story.image || data?.storyImage || '').trim();
+    return primary ? [primary] : [];
+  }
+
   function mergeStoreData(incoming) {
+    const incomingStory = incoming.story || {};
+    const hasIncomingStoryImages = Array.isArray(incomingStory.images) && incomingStory.images.some((u) => String(u || '').trim());
+    const fallbackStoryImg = String(incomingStory.image || incoming.storyImage || FALLBACK_DATA.story.image).trim();
     return {
       ...FALLBACK_DATA,
       ...incoming,
       settings: { ...FALLBACK_DATA.settings, ...(incoming.settings || {}) },
       hero: { ...FALLBACK_DATA.hero, ...(incoming.hero || {}) },
+      menu: { ...FALLBACK_DATA.menu, ...(incoming.menu || {}) },
       story: {
         ...FALLBACK_DATA.story,
-        ...(incoming.story || {}),
-        steps: Array.isArray(incoming.story?.steps) && incoming.story.steps.length
-          ? incoming.story.steps
+        ...incomingStory,
+        images: hasIncomingStoryImages
+          ? incomingStory.images.map((u) => String(u || '').trim()).filter(Boolean)
+          : (fallbackStoryImg ? [fallbackStoryImg] : FALLBACK_DATA.story.images),
+        steps: Array.isArray(incomingStory.steps) && incomingStory.steps.length
+          ? incomingStory.steps
           : FALLBACK_DATA.story.steps
       },
       faq: Array.isArray(incoming.faq) && incoming.faq.length ? incoming.faq : FALLBACK_DATA.faq,
@@ -744,11 +773,11 @@
     const faq = state.data.faq || FALLBACK_DATA.faq;
 
     // Brand & Contact
-    document.title = `${settings.brandName} — Nghệ thuật Khô Bò & Khô Gà Thủ Công`;
+    document.title = `${settings.brandName} — ${settings.tagline}`;
     if (dom.brandNameHeader) dom.brandNameHeader.textContent = settings.brandName;
     if (dom.brandTaglineHeader) dom.brandTaglineHeader.textContent = settings.tagline;
     if (dom.footerBrandName) dom.footerBrandName.textContent = settings.brandName;
-    if (dom.footerBrandTagline) dom.footerBrandTagline.textContent = state.data.tagline || settings.tagline;
+    if (dom.footerBrandTagline) dom.footerBrandTagline.textContent = settings.tagline || state.data.tagline;
 
     const telHref = `tel:${settings.hotlineTel}`;
     if (dom.footerHotline) {
@@ -802,6 +831,20 @@
       attachImageFallback(dom.heroImage);
     }
 
+    // Menu Header
+    const menu = state.data.menu || FALLBACK_DATA.menu;
+    if (dom.menuKicker) {
+      dom.menuKicker.textContent = menu.kicker ?? '';
+      dom.menuKicker.classList.toggle('hidden', !menu.kicker);
+    }
+    if (dom.menuTitle) {
+      dom.menuTitle.textContent = menu.title || FALLBACK_DATA.menu.title;
+    }
+    if (dom.menuSubtitle) {
+      dom.menuSubtitle.textContent = menu.subtitle ?? '';
+      dom.menuSubtitle.classList.toggle('hidden', !menu.subtitle);
+    }
+
     // Combo Spotlight
     const { comboImage, products } = state.data;
     const spotlightCombo =
@@ -839,10 +882,29 @@
     }
 
     // Story
-    const storyImgSrc = story.image || state.data.storyImage;
-    if (storyImgSrc && dom.storyImage) {
-      dom.storyImage.src = storyImgSrc;
-      attachImageFallback(dom.storyImage);
+    const storyImages = getStoryImages(state.data);
+    if (dom.storyGallery && storyImages.length > 0) {
+      const n = storyImages.length;
+      const countCls = n <= 3 ? `count-${n}` : `count-many${n % 2 === 1 ? ' is-odd' : ''}`;
+      dom.storyGallery.className = `story-gallery ${countCls}`;
+      dom.storyGallery.innerHTML = storyImages
+        .map(
+          (src, idx) => `
+            <div class="story-image-wrap">
+              <img
+                ${idx === 0 ? 'id="storyImage"' : ''}
+                src="${escapeHtml(src)}"
+                alt="${escapeHtml(story.title || 'Quy trình chế biến thủ công Chạm')} (${idx + 1})"
+                class="story-img"
+                loading="lazy"
+              />
+            </div>
+          `
+        )
+        .join('');
+      dom.storyGallery.querySelectorAll('img').forEach(attachImageFallback);
+      const visualEl = dom.storyGallery.closest('.story-visual');
+      if (visualEl) visualEl.classList.toggle('has-multi', n > 1);
     }
     if (dom.storyKicker) dom.storyKicker.textContent = story.kicker;
     if (dom.storyTitle) dom.storyTitle.textContent = story.title;
@@ -890,6 +952,12 @@
       state.activeCategory === 'all'
         ? state.data.products
         : state.data.products.filter((p) => p.category === state.activeCategory);
+
+    if (filtered.length === 0) {
+      dom.productsGrid.innerHTML =
+        '<div class="products-empty"><p>Chưa có sản phẩm nào trong danh mục này. Vui lòng chọn danh mục khác hoặc liên hệ hotline để đặt hàng.</p></div>';
+      return;
+    }
 
     dom.productsGrid.innerHTML = filtered
       .map((product) => {
@@ -1107,7 +1175,7 @@
       dom.cartItemsList.innerHTML = `
         <div class="cart-empty">
           <div class="cart-empty-icon" aria-hidden="true">🛍️</div>
-          <p>Giỏ hàng của bạn đang trống.<br />Hãy chọn ngay vài gói khô bò, khô gà thơm ngon nhé!</p>
+          <p>Giỏ hàng của bạn đang trống.<br />Hãy chọn ngay vài gói khô bò, khô gà, khô heo thơm ngon nhé!</p>
           <button type="button" class="btn btn-primary btn-sm" id="emptyExploreBtn">Khám phá thực đơn</button>
         </div>
       `;

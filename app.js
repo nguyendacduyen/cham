@@ -1056,15 +1056,7 @@
     return safe ? `url('${safe}')` : 'none';
   }
 
-  function getSectionLayoutClass(count) {
-    if (count === 1) return 'layout-single';
-    if (count === 2) return 'layout-duo';
-    if (count === 3) return 'layout-trio';
-    if (count > 4 && count % 4 === 3) return 'layout-featured-lead';
-    return 'layout-quad';
-  }
-
-  function renderProductCard(product, isFeatured = false) {
+  function renderProductCard(product) {
     const vIdx = state.selectedVariants[product.id] ?? 0;
     const variant = product.variants[vIdx] || product.variants[0];
     const savePct = calcSavePercent(variant.price, variant.originalPrice);
@@ -1087,7 +1079,7 @@
 
     return `
       <article
-        class="product-card ${outOfStock ? 'out-of-stock' : ''} ${isFeatured ? 'is-featured' : ''}"
+        class="product-card ${outOfStock ? 'out-of-stock' : ''}"
         data-product-id="${escapeHtml(product.id)}"
         data-category="${escapeHtml(product.category)}"
         role="button"
@@ -1178,10 +1170,8 @@
 
       dom.productsGrid.className = 'products-sections';
       dom.productsGrid.innerHTML = groups
-        .map((group, idx) => {
-          const layoutCls = getSectionLayoutClass(group.items.length);
-          const hasFeaturedLead = layoutCls === 'layout-featured-lead';
-          return `
+        .map(
+          (group, idx) => `
             <div class="product-group" data-group="${escapeHtml(group.id)}">
               <div class="product-group-head">
                 <div class="product-group-title-wrap">
@@ -1193,27 +1183,24 @@
                 </div>
                 <span class="product-group-count">${group.items.length} sản phẩm</span>
               </div>
-              <div class="products-grid ${layoutCls}" data-count="${group.items.length}">
-                ${group.items.map((p, i) => renderProductCard(p, hasFeaturedLead && i === 0)).join('')}
+              <div class="products-grid">
+                ${group.items.map(renderProductCard).join('')}
               </div>
             </div>
-          `;
-        })
+          `
+        )
         .join('');
     } else {
       const filtered = allProducts.filter((p) => p.category === state.activeCategory);
-      const layoutCls = getSectionLayoutClass(filtered.length);
-      const hasFeaturedLead = layoutCls === 'layout-featured-lead';
-      dom.productsGrid.className = `products-grid ${layoutCls}`;
+      dom.productsGrid.className = 'products-grid';
 
       if (filtered.length === 0) {
-        dom.productsGrid.className = 'products-grid';
         dom.productsGrid.innerHTML =
           '<div class="products-empty"><p>Chưa có sản phẩm nào trong danh mục này. Vui lòng chọn danh mục khác hoặc liên hệ hotline để đặt hàng.</p></div>';
         return;
       }
 
-      dom.productsGrid.innerHTML = filtered.map((p, i) => renderProductCard(p, hasFeaturedLead && i === 0)).join('');
+      dom.productsGrid.innerHTML = filtered.map(renderProductCard).join('');
     }
 
     dom.productsGrid.querySelectorAll('img').forEach(attachImageFallback);

@@ -737,7 +737,25 @@
     };
   }
 
+  const STORE_CACHE_KEY = 'cham_store_cache_v1';
+
   async function loadStoreData() {
+    // 0. Instant paint from last cached cloud store (avoids hydration text/image flash)
+    try {
+      const cached = localStorage.getItem(STORE_CACHE_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed && Array.isArray(parsed.products) && parsed.products.length > 0) {
+          state.data = mergeStoreData(parsed);
+          renderSiteContent();
+          renderProducts();
+          renderReviews();
+        }
+      }
+    } catch {
+      // Ignore cache read error
+    }
+
     // 1. Primary: Cloud store (/api/store backed by Vercel Blob)
     try {
       const apiRes = await fetch('/api/store', { cache: 'no-store' });
@@ -745,6 +763,11 @@
         const apiJson = await apiRes.json();
         if (apiJson?.initialized && apiJson?.data && Array.isArray(apiJson.data.products) && apiJson.data.products.length > 0) {
           state.data = mergeStoreData(apiJson.data);
+          try {
+            localStorage.setItem(STORE_CACHE_KEY, JSON.stringify(apiJson.data));
+          } catch {
+            // Ignore quota error
+          }
           return;
         }
       }
@@ -848,6 +871,10 @@
     const heroImgSrc = hero.image || state.data.heroImage;
     if (heroImgSrc && dom.heroImage) {
       dom.heroImage.src = heroImgSrc;
+      const heroFrame = dom.heroImage.closest('.hero-image-frame');
+      if (heroFrame) {
+        heroFrame.style.setProperty('--hero-bg', cssBgUrl(heroImgSrc));
+      }
       attachImageFallback(dom.heroImage);
     }
 
@@ -892,6 +919,8 @@
       }
       if (dom.comboHighlights) {
         dom.comboHighlights.innerHTML = settings.comboHighlights
+          .map((line) => String(line || '').replace(/^\s*[•\-✦·]+\s*/, '').trim())
+          .filter(Boolean)
           .map((line) => `<li>${escapeHtml(line)}</li>`)
           .join('');
       }
@@ -929,7 +958,9 @@
     if (dom.storyKicker) dom.storyKicker.textContent = story.kicker;
     if (dom.storyTitle) dom.storyTitle.textContent = story.title;
     if (dom.storyLead) dom.storyLead.textContent = story.lead;
-    if (dom.storyQuote) dom.storyQuote.textContent = story.quote;
+    if (dom.storyQuote) {
+      dom.storyQuote.textContent = String(story.quote || '').trim().replace(/\s+([”"»])/g, '$1').replace(/([“"«])\s+/g, '$1');
+    }
     if (dom.storyQuoteAuthor) dom.storyQuoteAuthor.textContent = story.quoteAuthor;
     if (dom.craftSteps && Array.isArray(story.steps)) {
       dom.craftSteps.innerHTML = story.steps
@@ -1020,7 +1051,20 @@
       .map((entry) => entry.item);
   }
 
-  function renderProductCard(product) {
+  function cssBgUrl(url) {
+    const safe = String(url || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\)/g, '\\)');
+    return safe ? `url('${safe}')` : 'none';
+  }
+
+  function getSectionLayoutClass(count) {
+    if (count === 1) return 'layout-single';
+    if (count === 2) return 'layout-duo';
+    if (count === 3) return 'layout-trio';
+    if (count > 4 && count % 4 === 3) return 'layout-featured-lead';
+    return 'layout-quad';
+  }
+
+  function renderProductCard(product, isFeatured = false) {
     const vIdx = state.selectedVariants[product.id] ?? 0;
     const variant = product.variants[vIdx] || product.variants[0];
     const savePct = calcSavePercent(variant.price, variant.originalPrice);
@@ -1042,8 +1086,15 @@
       .join('');
 
     return `
-      <article class="product-card ${outOfStock ? 'out-of-stock' : ''}" data-product-id="${escapeHtml(product.id)}" data-category="${escapeHtml(product.category)}">
-        <div class="product-media">
+      <article
+        class="product-card ${outOfStock ? 'out-of-stock' : ''} ${isFeatured ? 'is-featured' : ''}"
+        data-product-id="${escapeHtml(product.id)}"
+        data-category="${escapeHtml(product.category)}"
+        role="button"
+        tabindex="0"
+        aria-label="Xem chi tiết ${escapeHtml(product.name)}"
+      >
+        <div class="product-media" style="--media-bg: ${escapeHtml(cssBgUrl(product.image))};">
           <img
             src="${escapeHtml(product.image)}"
             alt="${escapeHtml(product.name)}"
@@ -1051,12 +1102,7 @@
             loading="lazy"
           />
           ${badgeText ? `<span class="product-badge ${getBadgeClass(badgeText)}">${escapeHtml(badgeText)}</span>` : ''}
-          <button
-            type="button"
-            class="quickview-trigger"
-            data-action="quick-view"
-            data-product-id="${escapeHtml(product.id)}"
-          >Xem nhanh</button>
+          <span class="quickview-trigger" aria-hidden="true">Xem chi tiết</span>
         </div>
         <div class="product-body">
           <div class="product-meta-top">
@@ -1132,8 +1178,10 @@
 
       dom.productsGrid.className = 'products-sections';
       dom.productsGrid.innerHTML = groups
-        .map(
-          (group, idx) => `
+        .map((group, idx) => {
+          const layoutCls = getSectionLayoutClass(group.items.length);
+          const hasFeaturedLead = layoutCls === 'layout-featured-lead';
+          return `
             <div class="product-group" data-group="${escapeHtml(group.id)}">
               <div class="product-group-head">
                 <div class="product-group-title-wrap">
@@ -1145,24 +1193,27 @@
                 </div>
                 <span class="product-group-count">${group.items.length} sản phẩm</span>
               </div>
-              <div class="products-grid">
-                ${group.items.map(renderProductCard).join('')}
+              <div class="products-grid ${layoutCls}" data-count="${group.items.length}">
+                ${group.items.map((p, i) => renderProductCard(p, hasFeaturedLead && i === 0)).join('')}
               </div>
             </div>
-          `
-        )
+          `;
+        })
         .join('');
     } else {
       const filtered = allProducts.filter((p) => p.category === state.activeCategory);
-      dom.productsGrid.className = 'products-grid';
+      const layoutCls = getSectionLayoutClass(filtered.length);
+      const hasFeaturedLead = layoutCls === 'layout-featured-lead';
+      dom.productsGrid.className = `products-grid ${layoutCls}`;
 
       if (filtered.length === 0) {
+        dom.productsGrid.className = 'products-grid';
         dom.productsGrid.innerHTML =
           '<div class="products-empty"><p>Chưa có sản phẩm nào trong danh mục này. Vui lòng chọn danh mục khác hoặc liên hệ hotline để đặt hàng.</p></div>';
         return;
       }
 
-      dom.productsGrid.innerHTML = filtered.map(renderProductCard).join('');
+      dom.productsGrid.innerHTML = filtered.map((p, i) => renderProductCard(p, hasFeaturedLead && i === 0)).join('');
     }
 
     dom.productsGrid.querySelectorAll('img').forEach(attachImageFallback);
@@ -1562,17 +1613,36 @@
     });
 
     dom.productsGrid.addEventListener('click', (e) => {
-      const target = e.target.closest('[data-action]');
-      if (!target) return;
-      const action = target.dataset.action;
-      const productId = target.dataset.productId;
+      const actionTarget = e.target.closest('[data-action]');
+      if (actionTarget) {
+        const action = actionTarget.dataset.action;
+        const productId = actionTarget.dataset.productId;
+        if (action === 'select-variant') {
+          updateCardVariant(actionTarget.closest('.product-card'), productId, Number(actionTarget.dataset.variantIdx));
+          return;
+        }
+        if (action === 'add-to-cart') {
+          addToCart(productId, Number(actionTarget.dataset.variantIdx), 1, actionTarget);
+          return;
+        }
+        if (action === 'quick-view') {
+          openQuickView(productId);
+          return;
+        }
+      }
 
-      if (action === 'select-variant') {
-        updateCardVariant(target.closest('.product-card'), productId, Number(target.dataset.variantIdx));
-      } else if (action === 'quick-view') {
-        openQuickView(productId);
-      } else if (action === 'add-to-cart') {
-        addToCart(productId, Number(target.dataset.variantIdx), 1, target);
+      const card = e.target.closest('.product-card');
+      if (card && card.dataset.productId) {
+        openQuickView(card.dataset.productId);
+      }
+    });
+
+    dom.productsGrid.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const card = e.target;
+      if (card && card.classList && card.classList.contains('product-card') && card.dataset.productId) {
+        e.preventDefault();
+        openQuickView(card.dataset.productId);
       }
     });
 
@@ -1838,23 +1908,23 @@
         <circle cx="8" cy="8" r="4.2" fill="#FFFFFF" stroke="currentColor" stroke-width="1.2" />
       </svg>`;
 
-    const count = isMobile ? 16 : 30;
+    const count = isMobile ? 12 : 22;
     const frag = document.createDocumentFragment();
 
     for (let i = 0; i < count; i += 1) {
       const flake = document.createElement('span');
-      const isCrystal = i % 3 !== 2;
+      const isCrystal = i % 2 === 0;
       flake.className = `snow-flake ${isCrystal ? 'snow-crystal' : 'snow-dot'}`;
 
       const x = ((i * 100) / count + ((i % 4) * 2.8 - 4)).toFixed(1);
       const size = isCrystal
-        ? (isMobile ? 14 + (i % 3) * 3 : 16 + (i % 4) * 3)
-        : (isMobile ? 8 + (i % 3) * 2 : 9 + (i % 4) * 2);
-      const fallDur = (isMobile ? 10 : 9.5) + (i % 6) * 1.9;
-      const fallDelay = -((i * 1.35) % fallDur);
-      const swayDur = 3 + (i % 4) * 0.65;
-      const driftX = (i % 2 === 0 ? 1 : -1) * (20 + (i % 4) * 11);
-      const opacity = isCrystal ? (isMobile ? 0.78 : 0.88) : (isMobile ? 0.7 : 0.82);
+        ? (isMobile ? 11 + (i % 3) * 3 : 13 + (i % 4) * 3)
+        : (isMobile ? 6 + (i % 3) * 2 : 7 + (i % 3) * 2);
+      const fallDur = (isMobile ? 12 : 11) + (i % 6) * 2.1;
+      const fallDelay = -((i * 1.55) % fallDur);
+      const swayDur = 3.4 + (i % 4) * 0.7;
+      const driftX = (i % 2 === 0 ? 1 : -1) * (18 + (i % 4) * 10);
+      const opacity = isCrystal ? (isMobile ? 0.56 : 0.68) : (isMobile ? 0.5 : 0.62);
 
       flake.style.setProperty('--snow-x', `${Math.max(2, Math.min(97, Number(x)))}%`);
       flake.style.setProperty('--snow-size', `${size}px`);

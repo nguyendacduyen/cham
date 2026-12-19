@@ -977,10 +977,22 @@
 
   const PRODUCT_SECTIONS = [
     {
-      id: 'food',
-      title: 'Đặc Sản Khô Thủ Công',
-      subtitle: 'Khô Bò • Khô Gà • Khô Heo sấy chậm chuẩn vị',
-      categories: ['kho-bo', 'kho-ga', 'kho-heo']
+      id: 'kho-bo',
+      title: 'Khô Bò Thủ Công',
+      subtitle: 'Thịt bò tươi tuyển chọn, tẩm ướp đậm vị & sấy chậm mềm ngon',
+      categories: ['kho-bo']
+    },
+    {
+      id: 'kho-ga',
+      title: 'Khô Gà Thủ Công',
+      subtitle: 'Ức gà tươi xé sợi vàng giòn, thơm nồng lá chanh & bơ tỏi',
+      categories: ['kho-ga']
+    },
+    {
+      id: 'kho-heo',
+      title: 'Khô Heo Thủ Công',
+      subtitle: 'Thớ thịt heo săn giòn, áo đều tỏi phi & gia vị cay dịu',
+      categories: ['kho-heo']
     },
     {
       id: 'combo',

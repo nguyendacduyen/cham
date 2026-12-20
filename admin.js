@@ -34,7 +34,8 @@
     activeTab: 'dashboard',
     orderStatusFilter: 'all',
     editingProductId: null,
-    editingReviewId: null
+    editingReviewId: null,
+    notifyStatus: null
   };
 
   const $ = (id) => document.getElementById(id);
@@ -153,6 +154,7 @@
 
       setDirty(false);
       renderAllTabs();
+      loadNotifyStatus();
     } catch (err) {
       console.error(err);
       toast('Không tải được dữ liệu từ máy chủ');
@@ -459,6 +461,75 @@
     $('setEmail').value = s.email || 'hello@chamfood.vn';
     $('setAddress').value = s.address || '';
     $('setHours').value = s.hours || '';
+    renderNotifyStatus();
+  }
+
+  async function loadNotifyStatus(showToast = false) {
+    try {
+      const res = await apiFetch('/api/notify');
+      if (res.status === 401) return;
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      state.notifyStatus = await res.json();
+      renderNotifyStatus();
+      if (showToast) {
+        toast(state.notifyStatus.configured ? 'Đã kích hoạt thông báo email Resend' : 'Chưa cấu hình đầy đủ biến môi trường Resend');
+      }
+    } catch (err) {
+      console.error('Load notify status error:', err);
+      state.notifyStatus = { configured: false, hasApiKey: false, hasRecipient: false, recipients: [], from: '', loadError: true };
+      renderNotifyStatus();
+      if (showToast) toast('Không kiểm tra được trạng thái email Resend');
+    }
+  }
+
+  function renderNotifyStatus() {
+    const badge = $('notifyStatusBadge');
+    const summary = $('notifyConfigSummary');
+    const testBtn = $('sendTestEmailBtn');
+    const guide = $('notifySetupGuide');
+    if (!badge || !summary || !testBtn) return;
+
+    const info = state.notifyStatus;
+    if (!info) {
+      badge.textContent = 'Đang kiểm tra...';
+      badge.className = 'notify-badge pending';
+      summary.innerHTML = '';
+      testBtn.disabled = true;
+      return;
+    }
+
+    if (info.loadError) {
+      badge.textContent = 'Lỗi kiểm tra';
+      badge.className = 'notify-badge pending';
+      summary.innerHTML = '<div class="notify-meta-item"><span class="notify-meta-label">Trạng thái</span><span class="notify-meta-value missing">Không đọc được /api/notify</span></div>';
+      testBtn.disabled = true;
+      return;
+    }
+
+    const configured = Boolean(info.configured);
+    badge.textContent = configured ? 'Đã kết nối Resend' : 'Chưa cấu hình';
+    badge.className = `notify-badge ${configured ? 'ok' : 'pending'}`;
+    testBtn.disabled = !configured;
+    if (guide) guide.classList.toggle('is-configured', configured);
+
+    const recipientsText = Array.isArray(info.recipients) && info.recipients.length
+      ? info.recipients.join(', ')
+      : 'Chưa thiết lập';
+
+    summary.innerHTML = `
+      <div class="notify-meta-item">
+        <span class="notify-meta-label">RESEND_API_KEY</span>
+        <span class="notify-meta-value ${info.hasApiKey ? 'ok' : 'missing'}">${info.hasApiKey ? '✓ Đã cấu hình' : 'Chưa thêm trên Vercel'}</span>
+      </div>
+      <div class="notify-meta-item">
+        <span class="notify-meta-label">ORDER_NOTIFY_EMAIL</span>
+        <span class="notify-meta-value ${info.hasRecipient ? 'ok' : 'missing'}">${esc(recipientsText)}</span>
+      </div>
+      <div class="notify-meta-item">
+        <span class="notify-meta-label">ORDER_FROM_EMAIL</span>
+        <span class="notify-meta-value">${esc(info.from || 'Chạm — Đơn hàng mới <onboarding@resend.dev>')}</span>
+      </div>
+    `;
   }
 
   function collectFormTabsIntoState() {
@@ -1389,6 +1460,60 @@
         toast('Đã nạp dữ liệu mặc định — bấm Lưu & Xuất bản để áp dụng');
       }
     });
+
+    const refreshNotifyBtn = $('refreshNotifyStatusBtn');
+    if (refreshNotifyBtn) {
+      refreshNotifyBtn.addEventListener('click', () => loadNotifyStatus(true));
+    }
+
+    const sendTestBtn = $('sendTestEmailBtn');
+    if (sendTestBtn) {
+      sendTestBtn.addEventListener('click', async () => {
+        const resultEl = $('notifyTestResult');
+        const originalText = sendTestBtn.textContent;
+        sendTestBtn.disabled = true;
+        sendTestBtn.textContent = 'Đang gửi...';
+        if (resultEl) {
+          resultEl.className = 'notify-result hidden';
+          resultEl.textContent = '';
+        }
+        try {
+          const res = await apiFetch('/api/notify', { method: 'POST' });
+          const data = await res.json().catch(() => ({}));
+          if (res.status === 401) {
+            toast('Phiên đăng nhập hết hạn, vui lòng đăng nhập lại');
+            logout();
+            return;
+          }
+          if (res.ok && data.ok) {
+            const toList = Array.isArray(data.recipients) ? data.recipients.join(', ') : '';
+            const msg = `✓ Đã gửi email kiểm tra thành công tới ${toList}. Hãy kiểm tra hộp thư (hoặc mục Quảng cáo/Spam).`;
+            if (resultEl) {
+              resultEl.textContent = msg;
+              resultEl.className = 'notify-result ok';
+            }
+            toast('Đã gửi email kiểm tra qua Resend');
+          } else {
+            const msg = data.error || 'Không gửi được email kiểm tra.';
+            if (resultEl) {
+              resultEl.textContent = msg;
+              resultEl.className = 'notify-result err';
+            }
+            toast(msg);
+          }
+        } catch {
+          const msg = 'Lỗi kết nối khi gửi email kiểm tra.';
+          if (resultEl) {
+            resultEl.textContent = msg;
+            resultEl.className = 'notify-result err';
+          }
+          toast(msg);
+        } finally {
+          sendTestBtn.textContent = originalText;
+          renderNotifyStatus();
+        }
+      });
+    }
   }
 
   async function init() {

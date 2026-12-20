@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="admin.css?v=202604c" />
+  <link rel="stylesheet" href="admin.css?v=202604d" />
 </head>
 <body>
   <!-- Login Gate -->
@@ -381,6 +381,29 @@
               </div>
             </div>
           </div>
+
+          <div class="card" id="orderNotifyCard">
+            <div class="card-head">
+              <h3>Thông báo đơn hàng qua Email (Resend)</h3>
+              <span class="notify-badge pending" id="notifyStatusBadge">Đang kiểm tra...</span>
+            </div>
+            <p class="card-sub">Mỗi khi có khách đặt đơn thành công trên web Chạm, hệ thống sẽ tự động gửi chi tiết đơn hàng về email nhận thông báo qua Resend (miễn phí 3.000 mail/tháng).</p>
+            <div class="notify-meta-grid" id="notifyConfigSummary"></div>
+            <div class="notify-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="sendTestEmailBtn" disabled>Gửi email thử ngay</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="refreshNotifyStatusBtn">Kiểm tra lại</button>
+            </div>
+            <p class="notify-result hidden" id="notifyTestResult" role="status"></p>
+            <div class="notify-setup-guide" id="notifySetupGuide">
+              <strong>Hướng dẫn kích hoạt nhanh (3 bước):</strong>
+              <ol>
+                <li>Đăng ký miễn phí tại <a href="https://resend.com" target="_blank" rel="noopener">resend.com</a> và tạo một <strong>API Key</strong> (bắt đầu bằng <code>re_...</code>).</li>
+                <li>Vào <strong>Vercel Project Settings &rarr; Environment Variables</strong> và thêm 2 biến:
+                  <code>RESEND_API_KEY</code> (dán API Key) và <code>ORDER_NOTIFY_EMAIL</code> (email nhận đơn — khi dùng địa chỉ gửi mặc định <code>onboarding@resend.dev</code> hãy nhập trùng email đăng ký Resend).</li>
+                <li>Bấm <strong>Redeploy</strong> bản mới nhất trên Vercel, sau đó quay lại đây bấm <strong>“Kiểm tra lại”</strong> &rarr; <strong>“Gửi email thử ngay”</strong>.</li>
+              </ol>
+            </div>
+          </div>
         </section>
       </main>
     </div>
@@ -537,6 +560,6 @@
   </div>
 
   <div class="toast-container" id="adminToastContainer" aria-live="polite"></div>
-  <script src="admin.js?v=202604g"></script>
+  <script src="admin.js?v=202604h"></script>
 </body>
 </html>

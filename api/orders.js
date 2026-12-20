@@ -1,5 +1,6 @@
-import { metric } from '@vercel/functions';
+import { metric, waitUntil } from '@vercel/functions';
 import { isAuthorized, ORDERS_BLOB_PATH, readBlobJson, writeBlobJson } from '../lib/server-store.js';
+import { sendNewOrderEmail } from '../lib/order-notify.js';
 
 const VALID_STATUSES = new Set(['new', 'confirmed', 'shipping', 'completed', 'cancelled']);
 
@@ -64,6 +65,18 @@ export async function POST(request) {
     const orders = await getOrdersList();
     orders.unshift(order);
     await writeBlobJson(ORDERS_BLOB_PATH, orders);
+
+    let origin = '';
+    try {
+      origin = new URL(request.url).origin;
+    } catch {
+      origin = '';
+    }
+    waitUntil(
+      sendNewOrderEmail(order, { origin }).catch((err) => {
+        console.error('Order email notification error:', err);
+      })
+    );
 
     metric('orders.created', 1, {
       outcome: 'success',

@@ -11,7 +11,7 @@
   ],
   "headers": [
     {
-      "source": "/api/(auth|store|orders|upload)",
+      "source": "/api/(auth|store|orders|upload|notify)",
       "headers": [
         {
           "key": "Cache-Control",

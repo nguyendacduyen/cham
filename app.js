@@ -406,7 +406,9 @@
     promoCode: '',
     quickViewProductId: null,
     quickViewVariantIdx: 0,
-    quickViewQty: 1
+    quickViewQty: 1,
+    quickViewImageIdx: 0,
+    lastOrderSummaryText: ''
   };
 
   const dom = {
@@ -485,10 +487,13 @@
     checkoutFormView: document.getElementById('checkoutFormView'),
     orderConfirmView: document.getElementById('orderConfirmView'),
     checkoutForm: document.getElementById('checkoutForm'),
+    bankTransferHint: document.getElementById('bankTransferHint'),
     checkoutError: document.getElementById('checkoutError'),
     checkoutItemsMini: document.getElementById('checkoutItemsMini'),
     checkoutTotalsMini: document.getElementById('checkoutTotalsMini'),
+    confirmPaymentBox: document.getElementById('confirmPaymentBox'),
     confirmReceipt: document.getElementById('confirmReceipt'),
+    confirmZaloBtn: document.getElementById('confirmZaloBtn'),
     finishOrderBtn: document.getElementById('finishOrderBtn'),
     mobileCartBtn: document.getElementById('mobileCartBtn'),
     mobileCartBadge: document.getElementById('mobileCartBadge'),
@@ -535,8 +540,190 @@
       promoDiscountPercent: Number(s.promoDiscountPercent ?? d.promoDiscountPercent),
       featuredComboId: s.featuredComboId || d.featuredComboId,
       featuredComboVariantIdx: Number(s.featuredComboVariantIdx ?? d.featuredComboVariantIdx),
-      comboHighlights: Array.isArray(s.comboHighlights) && s.comboHighlights.length ? s.comboHighlights : d.comboHighlights
+      comboHighlights: Array.isArray(s.comboHighlights) && s.comboHighlights.length ? s.comboHighlights : d.comboHighlights,
+      bank: s.bank || {},
+      analytics: s.analytics || {}
     };
+  }
+
+  function getProductImages(product) {
+    if (!product) return [];
+    const out = [];
+    const seen = new Set();
+    const pushUnique = (u) => {
+      const clean = String(u || '').trim();
+      if (clean && !seen.has(clean)) {
+        seen.add(clean);
+        out.push(clean);
+      }
+    };
+    if (Array.isArray(product.images)) product.images.forEach(pushUnique);
+    pushUnique(product.image);
+    return out;
+  }
+
+  function stripDiacriticsUpper(str) {
+    return String(str || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/Đ/g, 'D')
+      .replace(/[^A-Za-z0-9 ]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toUpperCase();
+  }
+
+  function buildVietQrUrl({ bankId, accountNo, accountName, amount, addInfo }) {
+    const cleanBank = encodeURIComponent(String(bankId || '').trim().toUpperCase());
+    const cleanAcc = encodeURIComponent(String(accountNo || '').replace(/\s+/g, ''));
+    if (!cleanBank || !cleanAcc) return '';
+    const params = new URLSearchParams();
+    if (amount && Number(amount) > 0) params.set('amount', String(Math.round(Number(amount))));
+    if (addInfo) params.set('addInfo', stripDiacriticsUpper(addInfo).slice(0, 50));
+    if (accountName) params.set('accountName', stripDiacriticsUpper(accountName).slice(0, 50));
+    const qs = params.toString();
+    return `https://img.vietqr.io/image/${cleanBank}-${cleanAcc}-compact2.png${qs ? `?${qs}` : ''}`;
+  }
+
+  function copyTextToClipboard(text) {
+    const val = String(text ?? '');
+    if (!val) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(val).catch(() => {});
+      return;
+    }
+    const ta = document.createElement('textarea');
+    ta.value = val;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch {}
+    ta.remove();
+  }
+
+  function buildProductShareUrl(productId) {
+    try {
+      const url = new URL(window.location.href);
+      url.search = '';
+      url.hash = '';
+      if (productId) url.searchParams.set('sp', String(productId));
+      return url.toString();
+    } catch {
+      return `${window.location.origin}/?sp=${encodeURIComponent(String(productId || ''))}`;
+    }
+  }
+
+  function syncProductUrl(productId) {
+    if (!window.history || !window.history.replaceState) return;
+    try {
+      const url = new URL(window.location.href);
+      if (productId) {
+        url.searchParams.set('sp', String(productId));
+      } else {
+        url.searchParams.delete('sp');
+        if (url.hash && url.hash.startsWith('#sp=')) url.hash = '';
+      }
+      window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+    } catch {
+      // Ignore history errors on restricted origins
+    }
+  }
+
+  let analyticsLoadedKey = '';
+  function initThirdPartyAnalytics() {
+    const cfg = getSettings().analytics || {};
+    const ga4Id = String(cfg.ga4Id || '').trim().toUpperCase();
+    const fbPixelId = String(cfg.fbPixelId || '').replace(/\D+/g, '');
+    const key = `${ga4Id}|${fbPixelId}`;
+    if (key === '|' || analyticsLoadedKey === key) return;
+    analyticsLoadedKey = key;
+
+    if (/^G-[A-Z0-9]{6,20}$/.test(ga4Id) && !window.__chamGa4Loaded) {
+      window.__chamGa4Loaded = true;
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ga4Id)}`;
+      document.head.appendChild(s);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function gtag() { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', ga4Id);
+    }
+
+    if (/^\d{8,20}$/.test(fbPixelId) && !window.__chamFbPixelLoaded) {
+      window.__chamFbPixelLoaded = true;
+      /* eslint-disable */
+      !(function (f, b, e, v, n, t, s) {
+        if (f.fbq) return;
+        n = f.fbq = function () {
+          n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+        };
+        if (!f._fbq) f._fbq = n;
+        n.push = n; n.loaded = !0; n.version = '2.0';
+        n.queue = [];
+        t = b.createElement(e); t.async = !0; t.src = v;
+        s = b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t, s);
+      })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+      /* eslint-enable */
+      window.fbq('init', fbPixelId);
+      window.fbq('track', 'PageView');
+    }
+  }
+
+  function trackEvent(eventName, params = {}) {
+    try {
+      if (typeof window.va === 'function') {
+        window.va('event', { name: eventName, data: params });
+      }
+      if (typeof window.gtag === 'function') {
+        const gaMap = {
+          view_product: 'view_item',
+          add_to_cart: 'add_to_cart',
+          begin_checkout: 'begin_checkout',
+          purchase: 'purchase',
+          contact_zalo: 'contact'
+        };
+        window.gtag('event', gaMap[eventName] || eventName, params);
+      }
+      if (typeof window.fbq === 'function') {
+        if (eventName === 'view_product') {
+          window.fbq('track', 'ViewContent', {
+            content_ids: [params.product_id],
+            content_name: params.product_name,
+            content_type: 'product',
+            value: Number(params.value || 0),
+            currency: 'VND'
+          });
+        } else if (eventName === 'add_to_cart') {
+          window.fbq('track', 'AddToCart', {
+            content_ids: [params.product_id],
+            content_name: params.product_name,
+            content_type: 'product',
+            value: Number(params.value || 0),
+            currency: 'VND'
+          });
+        } else if (eventName === 'begin_checkout') {
+          window.fbq('track', 'InitiateCheckout', {
+            value: Number(params.value || 0),
+            currency: 'VND',
+            num_items: Number(params.items_count || 1)
+          });
+        } else if (eventName === 'purchase') {
+          window.fbq('track', 'Purchase', {
+            value: Number(params.value || 0),
+            currency: 'VND',
+            order_id: params.order_id
+          });
+        } else if (eventName === 'contact_zalo') {
+          window.fbq('track', 'Contact', { source: params.source || 'web' });
+        }
+      }
+    } catch {
+      // Never break UX on analytics failure
+    }
   }
 
   function formatVND(amount) {
@@ -1062,6 +1249,8 @@
     const savePct = calcSavePercent(variant.price, variant.originalPrice);
     const outOfStock = product.inStock === false;
     const badgeText = outOfStock ? 'Tạm hết hàng' : product.badge;
+    const images = getProductImages(product);
+    const coverImg = images[0] || product.image;
 
     const variantPills = product.variants
       .map(
@@ -1086,14 +1275,15 @@
         tabindex="0"
         aria-label="Xem chi tiết ${escapeHtml(product.name)}"
       >
-        <div class="product-media" style="--media-bg: ${escapeHtml(cssBgUrl(product.image))};">
+        <div class="product-media" style="--media-bg: ${escapeHtml(cssBgUrl(coverImg))};">
           <img
-            src="${escapeHtml(product.image)}"
+            src="${escapeHtml(coverImg)}"
             alt="${escapeHtml(product.name)}"
             class="product-img"
             loading="lazy"
           />
           ${badgeText ? `<span class="product-badge ${getBadgeClass(badgeText)}">${escapeHtml(badgeText)}</span>` : ''}
+          ${images.length > 1 ? `<span class="product-photo-count" aria-label="${images.length} hình ảnh">📷 ${images.length}</span>` : ''}
           <span class="quickview-trigger" aria-hidden="true">Xem chi tiết</span>
         </div>
         <div class="product-body">
@@ -1283,13 +1473,14 @@
       (item) => item.productId === product.id && item.weight === variant.weight
     );
 
+    const prodImages = getProductImages(product);
     if (existing) {
       existing.qty += qty;
     } else {
       state.cart.push({
         productId: product.id,
         name: product.name,
-        image: product.image,
+        image: prodImages[0] || product.image,
         weight: variant.weight,
         price: variant.price,
         qty
@@ -1300,6 +1491,14 @@
     renderCart();
     triggerCartBounce();
     spawnFlyToCart(sourceEl);
+    trackEvent('add_to_cart', {
+      product_id: product.id,
+      product_name: product.name,
+      variant: variant.weight,
+      value: variant.price * qty,
+      currency: 'VND',
+      quantity: qty
+    });
     showToast(`Đã thêm ${product.name} (${variant.weight}) vào giỏ hàng`);
   }
 
@@ -1407,6 +1606,17 @@
     state.quickViewProductId = productId;
     state.quickViewVariantIdx = state.selectedVariants[productId] ?? 0;
     state.quickViewQty = 1;
+    state.quickViewImageIdx = 0;
+
+    syncProductUrl(productId);
+    const variant = product.variants[state.quickViewVariantIdx] || product.variants[0];
+    trackEvent('view_product', {
+      product_id: product.id,
+      product_name: product.name,
+      category: product.category,
+      value: variant?.price || 0,
+      currency: 'VND'
+    });
 
     renderQuickView();
     dom.quickViewBackdrop.classList.add('open');
@@ -1420,6 +1630,11 @@
     const variant = product.variants[state.quickViewVariantIdx] || product.variants[0];
     const savePct = calcSavePercent(variant.price, variant.originalPrice);
     const outOfStock = product.inStock === false;
+    const settings = getSettings();
+    const images = getProductImages(product);
+    const activeImgIdx = Math.max(0, Math.min(images.length - 1, state.quickViewImageIdx || 0));
+    state.quickViewImageIdx = activeImgIdx;
+    const activeImgUrl = images[activeImgIdx] || product.image;
 
     const pills = product.variants
       .map(
@@ -1434,9 +1649,36 @@
       )
       .join('');
 
+    const thumbsHtml = images.length > 1
+      ? `
+        <div class="qv-thumbs" role="tablist" aria-label="Chọn hình ảnh sản phẩm">
+          ${images.map((url, idx) => `
+            <button
+              type="button"
+              class="qv-thumb-btn ${idx === activeImgIdx ? 'active' : ''}"
+              data-action="qv-img-select"
+              data-img-idx="${idx}"
+              aria-label="Xem ảnh ${idx + 1}"
+              aria-selected="${idx === activeImgIdx}"
+            >
+              <img src="${escapeHtml(url)}" alt="${escapeHtml(product.name)} - ảnh ${idx + 1}" loading="lazy" />
+            </button>
+          `).join('')}
+        </div>
+      `
+      : '';
+
     dom.quickViewContent.innerHTML = `
-      <div class="qv-image-box">
-        <img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}" />
+      <div class="qv-gallery">
+        <div class="qv-image-box" style="--media-bg: ${escapeHtml(cssBgUrl(activeImgUrl))};">
+          <img src="${escapeHtml(activeImgUrl)}" alt="${escapeHtml(product.name)}" />
+          ${images.length > 1 ? `
+            <button type="button" class="qv-nav-btn qv-prev" data-action="qv-img-prev" aria-label="Ảnh trước">‹</button>
+            <button type="button" class="qv-nav-btn qv-next" data-action="qv-img-next" aria-label="Ảnh tiếp theo">›</button>
+            <span class="qv-img-counter" aria-live="polite">${activeImgIdx + 1} / ${images.length}</span>
+          ` : ''}
+        </div>
+        ${thumbsHtml}
       </div>
       <div class="qv-info">
         <div class="product-meta-top">
@@ -1464,6 +1706,14 @@
             ${outOfStock ? 'Tạm hết hàng' : `Thêm vào giỏ &bull; ${formatVND(variant.price * state.quickViewQty)}`}
           </button>
         </div>
+        <div class="qv-secondary-actions">
+          <a href="${escapeHtml(settings.zaloUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-zalo-outline btn-sm" data-action="qv-zalo">
+            Nhắn Zalo tư vấn món này
+          </a>
+          <button type="button" class="btn btn-secondary btn-sm" data-action="qv-share">
+            Sao chép link sản phẩm
+          </button>
+        </div>
       </div>
     `;
 
@@ -1471,9 +1721,27 @@
   }
 
   function closeQuickView() {
+    if (!dom.quickViewBackdrop.classList.contains('open')) return;
     dom.quickViewBackdrop.classList.remove('open');
     dom.quickViewBackdrop.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+    syncProductUrl(null);
+  }
+
+  function updateBankTransferHint() {
+    if (!dom.bankTransferHint) return;
+    const selected = dom.checkoutForm.querySelector('input[name="paymentMethod"]:checked')?.value || 'COD';
+    if (selected !== 'BANK') {
+      dom.bankTransferHint.classList.add('hidden');
+      return;
+    }
+    const bank = getSettings().bank || {};
+    if (bank.bankId && bank.accountNo) {
+      dom.bankTransferHint.innerHTML = `💡 Sau khi bấm <strong>Xác nhận đặt hàng</strong>, hệ thống sẽ hiện ngay <strong>mã VietQR ${escapeHtml(bank.bankName || bank.bankId)}</strong> điền sẵn đúng số tiền &amp; mã đơn hàng.`;
+    } else {
+      dom.bankTransferHint.innerHTML = '💡 Sau khi đặt đơn, bạn bấm nút <strong>Nhắn Zalo</strong> để Chạm gửi số tài khoản ngân hàng &amp; xác nhận nhanh nhé!';
+    }
+    dom.bankTransferHint.classList.remove('hidden');
   }
 
   function openCart() {
@@ -1498,8 +1766,10 @@
     dom.checkoutFormView.classList.remove('hidden');
     dom.orderConfirmView.classList.add('hidden');
     dom.checkoutError.classList.add('hidden');
+    if (dom.confirmPaymentBox) dom.confirmPaymentBox.classList.add('hidden');
 
-    const { subtotal, discount, shipping, total } = getCartTotals();
+    const { subtotal, discount, shipping, total, totalQty } = getCartTotals();
+    trackEvent('begin_checkout', { value: total, currency: 'VND', items_count: totalQty });
 
     dom.checkoutItemsMini.innerHTML = state.cart
       .map(
@@ -1524,6 +1794,7 @@
       </div>
     `;
 
+    updateBankTransferHint();
     dom.checkoutBackdrop.classList.add('open');
     dom.checkoutBackdrop.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
@@ -1657,8 +1928,57 @@
       } else if (action === 'qv-add') {
         addToCart(state.quickViewProductId, state.quickViewVariantIdx, state.quickViewQty, target);
         closeQuickView();
+      } else if (action === 'qv-img-prev' || action === 'qv-img-next') {
+        const product = state.data.products.find((p) => p.id === state.quickViewProductId);
+        const images = getProductImages(product);
+        if (images.length > 1) {
+          const delta = action === 'qv-img-next' ? 1 : -1;
+          state.quickViewImageIdx = (state.quickViewImageIdx + delta + images.length) % images.length;
+          renderQuickView();
+        }
+      } else if (action === 'qv-img-select') {
+        state.quickViewImageIdx = Number(target.dataset.imgIdx || 0);
+        renderQuickView();
+      } else if (action === 'qv-share') {
+        const shareUrl = buildProductShareUrl(state.quickViewProductId);
+        copyTextToClipboard(shareUrl);
+        showToast('Đã sao chép link sản phẩm — gửi ngay cho bạn bè/khách nhé!');
+        const orig = target.textContent;
+        target.textContent = '✓ Đã sao chép link';
+        setTimeout(() => { target.textContent = orig; }, 1800);
+      } else if (action === 'qv-zalo') {
+        const product = state.data.products.find((p) => p.id === state.quickViewProductId);
+        if (product) {
+          const variant = product.variants[state.quickViewVariantIdx] || product.variants[0];
+          const shareUrl = buildProductShareUrl(product.id);
+          const msg = `Chào Chạm, mình muốn tư vấn: ${product.name} (${variant.weight} - ${formatVND(variant.price)}). Link: ${shareUrl}`;
+          copyTextToClipboard(msg);
+          showToast('Đã sao chép tên sản phẩm — bạn dán gửi Zalo cho Chạm nhé!');
+          trackEvent('contact_zalo', { source: 'quick_view', product_id: product.id, product_name: product.name });
+        }
       }
     });
+
+    let qvTouchStartX = 0;
+    dom.quickViewContent.addEventListener('touchstart', (e) => {
+      if (e.target.closest('.qv-image-box')) {
+        qvTouchStartX = e.changedTouches[0]?.clientX || 0;
+      } else {
+        qvTouchStartX = 0;
+      }
+    }, { passive: true });
+    dom.quickViewContent.addEventListener('touchend', (e) => {
+      if (!qvTouchStartX) return;
+      const dx = (e.changedTouches[0]?.clientX || 0) - qvTouchStartX;
+      qvTouchStartX = 0;
+      if (Math.abs(dx) < 42) return;
+      const product = state.data.products.find((p) => p.id === state.quickViewProductId);
+      const images = getProductImages(product);
+      if (images.length > 1) {
+        state.quickViewImageIdx = (state.quickViewImageIdx + (dx < 0 ? 1 : -1) + images.length) % images.length;
+        renderQuickView();
+      }
+    }, { passive: true });
 
     dom.closeQuickViewBtn.addEventListener('click', closeQuickView);
     dom.quickViewBackdrop.addEventListener('click', (e) => {
@@ -1712,6 +2032,9 @@
     dom.closeCheckoutBtn.addEventListener('click', closeCheckout);
     dom.checkoutBackdrop.addEventListener('click', (e) => {
       if (e.target === dom.checkoutBackdrop) closeCheckout();
+    });
+    dom.checkoutForm.addEventListener('change', (e) => {
+      if (e.target.name === 'paymentMethod') updateBankTransferHint();
     });
 
     dom.checkoutForm.addEventListener('submit', async (e) => {
@@ -1799,19 +2122,118 @@
       const itemSummary = state.cart
         .map((it) => `${escapeHtml(it.name)} (${escapeHtml(it.weight)}) × ${it.qty}`)
         .join('<br />');
+      const itemsPlain = state.cart
+        .map((it) => `- ${it.name} (${it.weight}) x${it.qty}`)
+        .join('\n');
+      const settings = getSettings();
+      const paymentLabel = payment === 'COD' ? 'Thanh toán khi nhận hàng (COD)' : 'Chuyển khoản ngân hàng (QR)';
+      state.lastOrderSummaryText = [
+        `Chào Chạm, mình vừa đặt đơn hàng #${orderCode}:`,
+        itemsPlain,
+        `Tổng tiền: ${formatVND(total)} (${paymentLabel})`,
+        `Người nhận: ${name} - ${phone}`,
+        `Địa chỉ: ${address}`
+      ].join('\n');
+
+      if (dom.confirmPaymentBox) {
+        if (payment === 'BANK') {
+          const bank = settings.bank || {};
+          const transferNote = `CHAM ${orderCode.replace(/[^A-Za-z0-9]/g, '')}`;
+          const qrUrl = bank.bankId && bank.accountNo
+            ? buildVietQrUrl({
+                bankId: bank.bankId,
+                accountNo: bank.accountNo,
+                accountName: bank.accountName,
+                amount: total,
+                addInfo: transferNote
+              })
+            : '';
+
+          if (qrUrl) {
+            dom.confirmPaymentBox.innerHTML = `
+              <div class="vietqr-card">
+                <div class="vietqr-img-wrap">
+                  <img src="${escapeHtml(qrUrl)}" alt="Mã VietQR thanh toán đơn ${escapeHtml(orderCode)}" loading="eager" />
+                  <p class="vietqr-scan-tip">Mở app ngân hàng bất kỳ &amp; quét mã QR (đã điền sẵn số tiền &amp; nội dung)</p>
+                </div>
+                <div class="vietqr-details">
+                  <h4>Thông tin chuyển khoản nhanh</h4>
+                  <div class="vietqr-row">
+                    <span>Ngân hàng</span>
+                    <strong>${escapeHtml(bank.bankName || bank.bankId)}</strong>
+                  </div>
+                  ${bank.accountName ? `
+                  <div class="vietqr-row">
+                    <span>Chủ tài khoản</span>
+                    <strong>${escapeHtml(bank.accountName)}</strong>
+                  </div>` : ''}
+                  <div class="vietqr-row">
+                    <span>Số tài khoản</span>
+                    <span class="vietqr-copy-wrap">
+                      <strong>${escapeHtml(bank.accountNo)}</strong>
+                      <button type="button" class="vietqr-copy-btn" data-copy-text="${escapeHtml(bank.accountNo)}" data-copy-label="số tài khoản">Chép</button>
+                    </span>
+                  </div>
+                  <div class="vietqr-row">
+                    <span>Số tiền</span>
+                    <span class="vietqr-copy-wrap">
+                      <strong class="vietqr-amount">${formatVND(total)}</strong>
+                      <button type="button" class="vietqr-copy-btn" data-copy-text="${Math.round(total)}" data-copy-label="số tiền">Chép</button>
+                    </span>
+                  </div>
+                  <div class="vietqr-row">
+                    <span>Nội dung CK</span>
+                    <span class="vietqr-copy-wrap">
+                      <strong>${escapeHtml(transferNote)}</strong>
+                      <button type="button" class="vietqr-copy-btn" data-copy-text="${escapeHtml(transferNote)}" data-copy-label="nội dung chuyển khoản">Chép</button>
+                    </span>
+                  </div>
+                  ${bank.note ? `<p class="vietqr-note">${escapeHtml(bank.note)}</p>` : '<p class="vietqr-note">Sau khi chuyển khoản thành công, bạn bấm nút <strong>Gửi ảnh chuyển khoản qua Zalo</strong> bên dưới để Chạm ưu tiên đóng gói nhé!</p>'}
+                </div>
+              </div>
+            `;
+          } else {
+            dom.confirmPaymentBox.innerHTML = `
+              <div class="vietqr-fallback">
+                <h4>Chuyển khoản xác nhận đơn #${escapeHtml(orderCode)}</h4>
+                <p>Bạn vui lòng bấm <strong>Nhắn Zalo</strong> bên dưới hoặc gọi hotline <a href="tel:${escapeHtml(settings.hotlineTel)}"><strong>${escapeHtml(settings.hotlineDisplay)}</strong></a> để Chạm gửi số tài khoản ngân hàng &amp; xác nhận đơn nhanh nhé!</p>
+              </div>
+            `;
+          }
+          dom.confirmPaymentBox.classList.remove('hidden');
+        } else {
+          dom.confirmPaymentBox.classList.add('hidden');
+          dom.confirmPaymentBox.innerHTML = '';
+        }
+      }
+
+      if (dom.confirmZaloBtn) {
+        dom.confirmZaloBtn.href = settings.zaloUrl;
+        dom.confirmZaloBtn.textContent = payment === 'BANK'
+          ? 'Gửi ảnh chuyển khoản qua Zalo'
+          : 'Nhắn xác nhận nhanh qua Zalo';
+      }
 
       dom.confirmReceipt.innerHTML = `
         <div class="receipt-row"><span>Mã đơn hàng</span><strong>${escapeHtml(orderCode)}</strong></div>
         <div class="receipt-row"><span>Người nhận</span><strong>${escapeHtml(name)}</strong></div>
         <div class="receipt-row"><span>Số điện thoại</span><strong>${escapeHtml(phone)}</strong></div>
         <div class="receipt-row"><span>Địa chỉ</span><strong>${escapeHtml(address)}</strong></div>
-        <div class="receipt-row"><span>Thanh toán</span><strong>${payment === 'COD' ? 'Thanh toán khi nhận hàng (COD)' : 'Chuyển khoản ngân hàng (QR)'}</strong></div>
+        <div class="receipt-row"><span>Thanh toán</span><strong>${paymentLabel}</strong></div>
         ${note ? `<div class="receipt-row"><span>Ghi chú</span><strong>${escapeHtml(note)}</strong></div>` : ''}
         <div class="receipt-row"><span>Sản phẩm</span><strong style="text-align:right;">${itemSummary}</strong></div>
         ${discount > 0 ? `<div class="receipt-row"><span>Giảm giá (${escapeHtml(appliedPromo)})</span><strong>-${formatVND(discount)}</strong></div>` : ''}
         <div class="receipt-row"><span>Vận chuyển</span><strong>${shipping === 0 ? 'Miễn phí' : formatVND(shipping)}</strong></div>
         <div class="receipt-row receipt-total"><span>Tổng thanh toán</span><span>${formatVND(total)}</span></div>
       `;
+
+      trackEvent('purchase', {
+        order_id: orderCode,
+        value: total,
+        currency: 'VND',
+        payment_method: payment,
+        items_count: state.cart.reduce((sum, it) => sum + it.qty, 0)
+      });
 
       state.cart = [];
       state.promoCode = '';
@@ -1824,6 +2246,30 @@
       dom.checkoutFormView.classList.add('hidden');
       dom.orderConfirmView.classList.remove('hidden');
     });
+
+    if (dom.confirmPaymentBox) {
+      dom.confirmPaymentBox.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-copy-text]');
+        if (!btn) return;
+        const val = btn.dataset.copyText || '';
+        const label = btn.dataset.copyLabel || 'thông tin';
+        copyTextToClipboard(val);
+        showToast(`Đã sao chép ${label}: ${val}`);
+        const orig = btn.textContent;
+        btn.textContent = '✓ Đã chép';
+        setTimeout(() => { btn.textContent = orig; }, 1600);
+      });
+    }
+
+    if (dom.confirmZaloBtn) {
+      dom.confirmZaloBtn.addEventListener('click', () => {
+        if (state.lastOrderSummaryText) {
+          copyTextToClipboard(state.lastOrderSummaryText);
+          showToast('Đã sao chép thông tin đơn hàng — bạn dán gửi Zalo cho Chạm nhé!');
+        }
+        trackEvent('contact_zalo', { source: 'order_confirm' });
+      });
+    }
 
     dom.finishOrderBtn.addEventListener('click', closeCheckout);
 
@@ -1849,6 +2295,14 @@
         closeQuickView();
         closeCart();
         closeCheckout();
+      } else if (dom.quickViewBackdrop.classList.contains('open') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        const product = state.data.products.find((p) => p.id === state.quickViewProductId);
+        const images = getProductImages(product);
+        if (images.length > 1) {
+          const delta = e.key === 'ArrowRight' ? 1 : -1;
+          state.quickViewImageIdx = (state.quickViewImageIdx + delta + images.length) % images.length;
+          renderQuickView();
+        }
       }
     });
   }
@@ -1936,6 +2390,7 @@
   async function init() {
     loadCart();
     await loadStoreData();
+    initThirdPartyAnalytics();
     syncCartPrices();
     renderSiteContent();
     renderProducts();
@@ -1945,6 +2400,21 @@
     setupScrollReveal(document);
     startCountdown();
     bindEvents();
+
+    let deepProductId = '';
+    try {
+      const sp = new URLSearchParams(window.location.search).get('sp');
+      if (sp) deepProductId = sp.trim();
+      else if (window.location.hash && window.location.hash.startsWith('#sp=')) {
+        deepProductId = decodeURIComponent(window.location.hash.slice(4)).trim();
+      }
+    } catch {
+      deepProductId = '';
+    }
+    if (deepProductId && Array.isArray(state.data.products)) {
+      const matched = state.data.products.find((p) => p.id === deepProductId);
+      if (matched) openQuickView(matched.id);
+    }
   }
 
   init();

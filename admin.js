@@ -17,6 +17,29 @@
     subtitle: 'Chọn trọng lượng phù hợp cho nhu cầu nhâm nhi, đãi tiệc hoặc biếu tặng. Mua càng nhiều, ưu đãi càng sâu.'
   };
   const MAX_STORY_IMAGES = 8;
+  const MAX_PRODUCT_IMAGES = 8;
+  const VIETQR_BANKS = {
+    MB: 'MB Bank',
+    VCB: 'Vietcombank',
+    TCB: 'Techcombank',
+    ACB: 'ACB',
+    BIDV: 'BIDV',
+    ICB: 'VietinBank',
+    VPB: 'VPBank',
+    TPB: 'TPBank',
+    STB: 'Sacombank',
+    VIB: 'VIB',
+    SHB: 'SHB',
+    OCB: 'OCB',
+    HDB: 'HDBank',
+    MSB: 'MSB',
+    VBA: 'Agribank',
+    EIB: 'Eximbank',
+    LPB: 'LPBank',
+    SEAB: 'SeABank',
+    CAKE: 'CAKE by VPBank',
+    TIMO: 'Timo'
+  };
   const TAB_TITLES = {
     dashboard: 'Tổng quan',
     products: 'Sản phẩm & Giá',
@@ -34,6 +57,7 @@
     activeTab: 'dashboard',
     orderStatusFilter: 'all',
     editingProductId: null,
+    editingProductImages: [],
     editingReviewId: null,
     notifyStatus: null
   };
@@ -280,6 +304,7 @@
 
     $('adminProductsGrid').innerHTML = list.map((p) => {
       const inStock = p.inStock !== false;
+      const imgCount = getProductImages(p).length;
       const variantsHtml = (p.variants || [])
         .map((v) => `<span class="variant-chip">${esc(v.weight)}: <strong>${formatVND(v.price)}</strong></span>`)
         .join('');
@@ -289,6 +314,7 @@
             <img src="${esc(p.image)}" alt="${esc(p.name)}" class="admin-prod-img" />
             <div class="admin-prod-info">
               <span class="badge-chip">${esc(CAT_LABELS[p.category] || p.category)}</span>
+              ${imgCount > 1 ? `<span class="prod-img-count-pill">📷 ${imgCount} ảnh</span>` : ''}
               ${inStock ? '' : '<span class="badge-chip off">Tạm hết hàng</span>'}
               <h4>${esc(p.name)}</h4>
               <div class="variant-summary">${variantsHtml}</div>
@@ -296,6 +322,7 @@
           </div>
           <div class="admin-prod-actions">
             <button type="button" class="btn btn-secondary btn-sm" data-prod-edit="${esc(p.id)}">Sửa món &amp; giá</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-prod-copy-link="${esc(p.id)}" title="Sao chép link chia sẻ riêng món này">Copy link</button>
             <button type="button" class="btn btn-danger-outline btn-sm" data-prod-del="${esc(p.id)}">Xóa</button>
           </div>
         </article>
@@ -461,7 +488,68 @@
     $('setEmail').value = s.email || 'hello@chamfood.vn';
     $('setAddress').value = s.address || '';
     $('setHours').value = s.hours || '';
+
+    const bank = s.bank || {};
+    if ($('setBankId')) $('setBankId').value = bank.bankId || '';
+    if ($('setBankAccountNo')) $('setBankAccountNo').value = bank.accountNo || '';
+    if ($('setBankAccountName')) $('setBankAccountName').value = bank.accountName || '';
+    if ($('setBankNote')) $('setBankNote').value = bank.note || '';
+    renderAdminVietQrPreview();
+
+    const analytics = s.analytics || {};
+    if ($('setGa4Id')) $('setGa4Id').value = analytics.ga4Id || '';
+    if ($('setFbPixelId')) $('setFbPixelId').value = analytics.fbPixelId || '';
+
     renderNotifyStatus();
+  }
+
+  function stripDiacriticsUpper(str) {
+    return String(str || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/Đ/g, 'D')
+      .replace(/[^A-Za-z0-9 ]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toUpperCase();
+  }
+
+  function buildVietQrUrl({ bankId, accountNo, accountName, amount, addInfo }) {
+    const cleanBank = encodeURIComponent(String(bankId || '').trim().toUpperCase());
+    const cleanAcc = encodeURIComponent(String(accountNo || '').replace(/\s+/g, ''));
+    if (!cleanBank || !cleanAcc) return '';
+    const params = new URLSearchParams();
+    if (amount && Number(amount) > 0) params.set('amount', String(Math.round(Number(amount))));
+    if (addInfo) params.set('addInfo', stripDiacriticsUpper(addInfo).slice(0, 50));
+    if (accountName) params.set('accountName', stripDiacriticsUpper(accountName).slice(0, 50));
+    const qs = params.toString();
+    return `https://img.vietqr.io/image/${cleanBank}-${cleanAcc}-compact2.png${qs ? `?${qs}` : ''}`;
+  }
+
+  function renderAdminVietQrPreview() {
+    const box = $('adminVietQrPreview');
+    if (!box) return;
+    const bankId = ($('setBankId')?.value || '').trim().toUpperCase();
+    const accountNo = ($('setBankAccountNo')?.value || '').replace(/\s+/g, '');
+    const accountName = ($('setBankAccountName')?.value || '').trim();
+    if (!bankId || !accountNo) {
+      box.className = 'vietqr-preview-box';
+      box.innerHTML = '<p class="vietqr-preview-caption">Chọn ngân hàng &amp; nhập số tài khoản để xem trước mã VietQR mẫu (100.000đ).</p>';
+      return;
+    }
+    const url = buildVietQrUrl({
+      bankId,
+      accountNo,
+      accountName,
+      amount: 100000,
+      addInfo: 'CHAM TEST01'
+    });
+    box.className = 'vietqr-preview-box has-qr';
+    box.innerHTML = `
+      <img src="${esc(url)}" alt="Xem trước mã VietQR mẫu" loading="lazy" />
+      <p class="vietqr-preview-caption">Mã VietQR mẫu <strong>100.000đ</strong> • Nội dung: <code>CHAM TEST01</code></p>
+    `;
   }
 
   async function loadNotifyStatus(showToast = false) {
@@ -553,6 +641,22 @@
     s.email = $('setEmail').value.trim();
     s.address = $('setAddress').value.trim();
     s.hours = $('setHours').value.trim();
+
+    const bankId = ($('setBankId')?.value || '').trim().toUpperCase();
+    const accountNo = ($('setBankAccountNo')?.value || '').replace(/\s+/g, '');
+    const accountName = ($('setBankAccountName')?.value || '').trim();
+    const bankNote = ($('setBankNote')?.value || '').trim();
+    s.bank = {
+      bankId,
+      bankName: VIETQR_BANKS[bankId] || bankId,
+      accountNo,
+      accountName,
+      note: bankNote
+    };
+
+    const ga4Id = ($('setGa4Id')?.value || '').trim().toUpperCase();
+    const fbPixelId = ($('setFbPixelId')?.value || '').replace(/\D+/g, '');
+    s.analytics = { ga4Id, fbPixelId };
 
     const hero = (state.storeData.hero = state.storeData.hero || {});
     hero.eyebrow = $('heroEyebrowInput').value.trim();
@@ -1024,6 +1128,178 @@
     });
   }
 
+  function getProductImages(prod) {
+    const out = [];
+    const seen = new Set();
+    const pushUnique = (u) => {
+      const clean = String(u || '').trim();
+      if (clean && !seen.has(clean)) {
+        seen.add(clean);
+        out.push(clean);
+      }
+    };
+    if (Array.isArray(prod?.images)) prod.images.forEach(pushUnique);
+    pushUnique(prod?.image);
+    return out;
+  }
+
+  function renderProductImagesEditor() {
+    const listEl = $('prodImagesList');
+    if (!listEl) return;
+    const imgs = state.editingProductImages || [];
+    if (imgs.length === 0) {
+      listEl.innerHTML = '<div class="story-gallery-empty">Chưa có ảnh sản phẩm nào. Hãy chọn ảnh từ máy hoặc dán link ảnh.</div>';
+      return;
+    }
+    listEl.innerHTML = imgs.map((url, idx) => `
+      <div class="story-thumb-card">
+        <div class="prod-thumb-media">
+          <img src="${esc(url)}" alt="Ảnh sản phẩm ${idx + 1}" />
+          <span class="story-thumb-badge">${idx === 0 ? 'Ảnh bìa' : `Ảnh #${idx + 1}`}</span>
+        </div>
+        <div class="story-thumb-actions">
+          <button type="button" class="btn btn-secondary btn-sm" data-prod-img-move="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} title="Chuyển lên trước">←</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-prod-img-move="${idx}" data-dir="1" ${idx === imgs.length - 1 ? 'disabled' : ''} title="Chuyển ra sau">→</button>
+          <button type="button" class="btn btn-danger-outline btn-sm" data-prod-img-del="${idx}">Xóa</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function bindProductGalleryUploader() {
+    const box = $('prodGalleryUploader');
+    const fileInput = $('prodImagesFile');
+    const statusEl = $('prodImagesUploadStatus');
+    const listEl = $('prodImagesList');
+    const urlInput = $('prodImageUrlAddInput');
+    const urlAddBtn = $('prodImageUrlAddBtn');
+    if (!box || !fileInput || !statusEl || !listEl) return;
+
+    const handleFiles = async (fileList) => {
+      const files = Array.from(fileList || []).filter(Boolean);
+      if (!files.length) return;
+      const imgs = state.editingProductImages;
+      const remaining = MAX_PRODUCT_IMAGES - imgs.length;
+      if (remaining <= 0) {
+        toast(`Tối đa ${MAX_PRODUCT_IMAGES} ảnh cho mỗi sản phẩm. Hãy xóa bớt trước khi thêm.`);
+        return;
+      }
+      const batch = files.slice(0, remaining);
+      if (files.length > remaining) {
+        toast(`Chỉ thêm được ${remaining} ảnh nữa (tối đa ${MAX_PRODUCT_IMAGES} ảnh).`);
+      }
+
+      box.classList.add('uploading');
+      statusEl.className = 'upload-status';
+      let uploadedCount = 0;
+      let lastError = '';
+
+      try {
+        for (let i = 0; i < batch.length; i += 1) {
+          statusEl.textContent = `Đang tối ưu & tải ảnh ${i + 1}/${batch.length}...`;
+          const result = await uploadSingleImageFile(batch[i]);
+          if (result.unauthorized) return;
+          if (!result.ok) {
+            lastError = result.error || 'Tải ảnh thất bại.';
+            continue;
+          }
+          imgs.push(result.url);
+          uploadedCount += 1;
+          renderProductImagesEditor();
+        }
+
+        if (uploadedCount > 0) {
+          statusEl.textContent = lastError
+            ? `✓ Đã tải ${uploadedCount}/${batch.length} ảnh (${lastError})`
+            : `✓ Đã thêm ${uploadedCount} ảnh sản phẩm`;
+          statusEl.className = lastError ? 'upload-status err' : 'upload-status ok';
+        } else if (lastError) {
+          statusEl.textContent = lastError;
+          statusEl.className = 'upload-status err';
+          toast(lastError);
+        }
+      } catch {
+        statusEl.textContent = 'Lỗi kết nối khi tải ảnh lên.';
+        statusEl.className = 'upload-status err';
+        toast('Không tải được ảnh lên máy chủ');
+      } finally {
+        box.classList.remove('uploading');
+      }
+    };
+
+    fileInput.addEventListener('change', (e) => {
+      const files = e.target.files;
+      if (files && files.length) handleFiles(files);
+      e.target.value = '';
+    });
+
+    ['dragenter', 'dragover'].forEach((evt) => {
+      box.addEventListener(evt, (e) => {
+        e.preventDefault();
+        box.classList.add('dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach((evt) => {
+      box.addEventListener(evt, (e) => {
+        e.preventDefault();
+        box.classList.remove('dragover');
+      });
+    });
+    box.addEventListener('drop', (e) => {
+      const files = e.dataTransfer?.files;
+      if (files && files.length) handleFiles(files);
+    });
+
+    const addUrl = () => {
+      const val = String(urlInput?.value || '').trim();
+      if (!val) {
+        toast('Vui lòng nhập đường dẫn ảnh');
+        return;
+      }
+      if (state.editingProductImages.length >= MAX_PRODUCT_IMAGES) {
+        toast(`Tối đa ${MAX_PRODUCT_IMAGES} ảnh cho mỗi sản phẩm`);
+        return;
+      }
+      state.editingProductImages.push(val);
+      urlInput.value = '';
+      renderProductImagesEditor();
+      statusEl.textContent = '✓ Đã thêm ảnh từ đường dẫn';
+      statusEl.className = 'upload-status ok';
+    };
+
+    if (urlAddBtn) urlAddBtn.addEventListener('click', addUrl);
+    if (urlInput) {
+      urlInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addUrl();
+        }
+      });
+    }
+
+    listEl.addEventListener('click', (e) => {
+      const moveBtn = e.target.closest('[data-prod-img-move]');
+      if (moveBtn) {
+        const idx = Number(moveBtn.dataset.prodImgMove);
+        const dir = Number(moveBtn.dataset.dir);
+        const imgs = state.editingProductImages;
+        const targetIdx = idx + dir;
+        if (targetIdx >= 0 && targetIdx < imgs.length) {
+          [imgs[idx], imgs[targetIdx]] = [imgs[targetIdx], imgs[idx]];
+          renderProductImagesEditor();
+        }
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-prod-img-del]');
+      if (delBtn) {
+        const idx = Number(delBtn.dataset.prodImgDel);
+        state.editingProductImages.splice(idx, 1);
+        renderProductImagesEditor();
+      }
+    });
+  }
+
   // Product Modal
   function updateVariantDiscountBadge(row) {
     const price = Number(row.querySelector('.var-price')?.value || 0);
@@ -1095,12 +1371,15 @@
     syncSpicyFieldVisibility();
     $('prodRating').value = prod?.rating ?? 5.0;
     $('prodSold').value = prod?.soldCount ?? 0;
-    $('prodImage').value = prod?.image || '';
-    setUploaderPreview($('prodImagePreview'), prod?.image || '');
-    $('prodImageFile').value = '';
-    $('prodImageUploadStatus').textContent = '';
-    $('prodImageUploadStatus').className = 'upload-status';
-    $('prodImageUrlDetails').open = false;
+    state.editingProductImages = prod ? getProductImages(prod) : [];
+    renderProductImagesEditor();
+    if ($('prodImagesFile')) $('prodImagesFile').value = '';
+    if ($('prodImagesUploadStatus')) {
+      $('prodImagesUploadStatus').textContent = '';
+      $('prodImagesUploadStatus').className = 'upload-status';
+    }
+    if ($('prodImageUrlAddInput')) $('prodImageUrlAddInput').value = '';
+    if ($('prodImageUrlDetails')) $('prodImageUrlDetails').open = false;
     $('prodDesc').value = prod?.shortDesc || '';
     $('prodIngredients').value = prod?.ingredients || '';
     $('prodInStock').checked = prod ? prod.inStock !== false : true;
@@ -1214,6 +1493,25 @@
     $('addProductBtn').addEventListener('click', () => openProductModal(null));
 
     $('adminProductsGrid').addEventListener('click', (e) => {
+      const copyBtn = e.target.closest('[data-prod-copy-link]');
+      if (copyBtn) {
+        const id = copyBtn.dataset.prodCopyLink;
+        const shareUrl = `${window.location.origin}/?sp=${encodeURIComponent(id)}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareUrl).catch(() => {});
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = shareUrl;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch {}
+          ta.remove();
+        }
+        toast('Đã sao chép link sản phẩm: ' + shareUrl);
+        return;
+      }
       const editBtn = e.target.closest('[data-prod-edit]');
       const delBtn = e.target.closest('[data-prod-del]');
       if (editBtn) openProductModal(editBtn.dataset.prodEdit);
@@ -1230,14 +1528,14 @@
       }
     });
 
-    bindImageUploader({
-      boxId: 'prodImageUploader',
-      fileInputId: 'prodImageFile',
-      urlInputId: 'prodImage',
-      previewId: 'prodImagePreview',
-      statusId: 'prodImageUploadStatus',
-      markDirty: false
+    ['setBankId', 'setBankAccountNo', 'setBankAccountName'].forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener('input', renderAdminVietQrPreview);
+      el.addEventListener('change', renderAdminVietQrPreview);
     });
+
+    bindProductGalleryUploader();
     bindImageUploader({
       boxId: 'heroImageUploader',
       fileInputId: 'heroImageFile',
@@ -1267,9 +1565,9 @@
       }
 
       const name = $('prodName').value.trim();
-      const image = $('prodImage').value.trim();
-      if (!image) {
-        toast('Vui lòng chọn tải lên hình ảnh sản phẩm');
+      const images = [...(state.editingProductImages || [])].filter(Boolean);
+      if (images.length === 0) {
+        toast('Vui lòng tải lên ít nhất 1 hình ảnh sản phẩm');
         return;
       }
       const category = $('prodCategory').value;
@@ -1281,7 +1579,8 @@
         spicyLevel: category === 'gio-qua-tet' ? 0 : Number($('prodSpicy').value || 2),
         rating: Number($('prodRating').value || 5),
         soldCount: Number($('prodSold').value || 0),
-        image,
+        image: images[0],
+        images,
         shortDesc: $('prodDesc').value.trim(),
         ingredients: $('prodIngredients').value.trim(),
         inStock: $('prodInStock').checked,

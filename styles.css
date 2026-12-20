@@ -972,6 +972,24 @@ ul {
   color: var(--text-on-dark);
 }
 
+.product-photo-count {
+  position: absolute;
+  z-index: 3;
+  left: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #FBF7F2;
+  background: rgba(28, 20, 16, 0.72);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
 .quickview-trigger {
   position: absolute;
   z-index: 3;
@@ -2013,7 +2031,15 @@ ul {
   align-items: start;
 }
 
+.qv-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
 .qv-image-box {
+  position: relative;
   border-radius: 18px;
   overflow: hidden;
   aspect-ratio: 3 / 4;
@@ -2022,12 +2048,112 @@ ul {
   display: flex;
   align-items: center;
   justify-content: center;
+  touch-action: pan-y;
+}
+
+.qv-image-box::before {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  background-image: var(--media-bg, none);
+  background-size: cover;
+  background-position: center;
+  filter: blur(20px) brightness(0.92);
+  opacity: 0.42;
+  pointer-events: none;
 }
 
 .qv-image-box img {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   object-fit: contain;
+  display: block;
+}
+
+.qv-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(251, 247, 242, 0.9);
+  border: 1px solid rgba(28, 20, 16, 0.14);
+  color: var(--text-primary);
+  font-size: 1.45rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px rgba(28, 20, 16, 0.16);
+  transition: background-color 0.18s, color 0.18s, transform 0.18s;
+}
+
+.qv-nav-btn:hover {
+  background: var(--bg-espresso);
+  color: #FFFFFF;
+}
+
+.qv-prev {
+  left: 10px;
+}
+
+.qv-next {
+  right: 10px;
+}
+
+.qv-img-counter {
+  position: absolute;
+  z-index: 3;
+  bottom: 10px;
+  right: 10px;
+  background: rgba(28, 20, 16, 0.72);
+  color: #FBF7F2;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+}
+
+.qv-thumbs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.qv-thumb-btn {
+  flex: 0 0 58px;
+  width: 58px;
+  aspect-ratio: 3 / 4;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  background: #F6EFE6;
+  padding: 0;
+  opacity: 0.7;
+  transition: border-color 0.18s, opacity 0.18s, transform 0.18s;
+}
+
+.qv-thumb-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.qv-thumb-btn:hover {
+  opacity: 0.95;
+}
+
+.qv-thumb-btn.active {
+  opacity: 1;
+  border-color: var(--chili);
+  box-shadow: 0 4px 10px rgba(185, 49, 34, 0.22);
 }
 
 .qv-info .product-meta-top {
@@ -2062,6 +2188,22 @@ ul {
 
 .qv-qty-row .btn {
   min-width: 180px;
+}
+
+.qv-secondary-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.qv-secondary-actions .btn {
+  flex: 1 1 160px;
+  min-height: 38px;
+  font-size: 0.82rem;
 }
 
 .qty-control {
@@ -2529,6 +2671,188 @@ ul {
   font-size: 1rem;
   font-weight: 700;
   color: var(--chili);
+}
+
+/* Zalo Action Buttons */
+.btn-zalo {
+  background: #0068FF;
+  color: #FFFFFF;
+  box-shadow: 0 8px 22px rgba(0, 104, 255, 0.28);
+}
+
+.btn-zalo:hover {
+  background: #0054D1;
+  transform: translateY(-1px);
+}
+
+.btn-zalo-outline {
+  background: rgba(0, 104, 255, 0.06);
+  color: #0057D9;
+  border: 1.5px solid rgba(0, 104, 255, 0.36);
+}
+
+.btn-zalo-outline:hover {
+  background: #0068FF;
+  color: #FFFFFF;
+  border-color: #0068FF;
+}
+
+/* Bank Transfer Hint & VietQR Card */
+.bank-transfer-hint {
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  color: #1E3A8A;
+  font-size: 0.82rem;
+  line-height: 1.48;
+}
+
+.confirm-payment-box {
+  max-width: 640px;
+  margin: 0 auto 20px;
+  text-align: left;
+}
+
+.vietqr-card {
+  background: #FFFFFF;
+  border: 1.5px solid #BFDBFE;
+  border-radius: 18px;
+  padding: 18px;
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  gap: 18px;
+  align-items: center;
+  box-shadow: 0 10px 28px rgba(30, 58, 138, 0.08);
+}
+
+.vietqr-img-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.vietqr-img-wrap img {
+  width: 100%;
+  max-width: 210px;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: #FFFFFF;
+  display: block;
+}
+
+.vietqr-scan-tip {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.vietqr-details {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.vietqr-details h4 {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.vietqr-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 7px;
+  border-bottom: 1px dashed var(--border-subtle);
+  font-size: 0.86rem;
+}
+
+.vietqr-row > span:first-child {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.vietqr-row strong {
+  color: var(--text-primary);
+  text-align: right;
+  word-break: break-word;
+}
+
+.vietqr-amount {
+  color: var(--chili) !important;
+  font-size: 1rem;
+}
+
+.vietqr-copy-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.vietqr-copy-btn {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #0057D9;
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  transition: background-color 0.18s, color 0.18s;
+  white-space: nowrap;
+}
+
+.vietqr-copy-btn:hover {
+  background: #0068FF;
+  color: #FFFFFF;
+  border-color: #0068FF;
+}
+
+.vietqr-note {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.48;
+  margin-top: 2px;
+}
+
+.vietqr-fallback {
+  background: #EFF6FF;
+  border: 1.5px solid #BFDBFE;
+  border-radius: 16px;
+  padding: 16px 18px;
+  color: #1E3A8A;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.vietqr-fallback h4 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  margin-bottom: 6px;
+  color: #1E3A8A;
+}
+
+.vietqr-fallback a {
+  color: #0057D9;
+  text-decoration: underline;
+}
+
+.confirm-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 /* Toast Notifications */
@@ -3570,5 +3894,55 @@ img.img-fallback {
     white-space: nowrap;
     font-size: 9.5px;
     letter-spacing: 0.04em;
+  }
+}
+
+@media (max-width: 720px) {
+  .vietqr-card {
+    grid-template-columns: 1fr;
+    text-align: left;
+    gap: 14px;
+    padding: 14px;
+  }
+
+  .vietqr-img-wrap img {
+    max-width: 220px;
+  }
+
+  .confirm-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .confirm-actions .btn {
+    width: 100%;
+  }
+
+  .qv-image-box {
+    max-height: 360px;
+  }
+
+  .qv-secondary-actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .product-photo-count {
+    left: 6px;
+    bottom: 6px;
+    font-size: 0.62rem;
+    padding: 2px 6px;
+  }
+
+  .qv-nav-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 1.3rem;
+  }
+
+  .qv-thumb-btn {
+    flex: 0 0 50px;
+    width: 50px;
   }
 }

@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=202604k" />
+  <link rel="stylesheet" href="styles.css?v=202604l" />
 </head>
 <body>
   <!-- Winter Christmas Falling Snow Layer -->
@@ -735,6 +735,7 @@
                   <span>Chuyển khoản ngân hàng (QR)</span>
                 </label>
               </div>
+              <div class="bank-transfer-hint hidden" id="bankTransferHint"></div>
             </div>
 
             <p class="form-error hidden" id="checkoutError"></p>
@@ -759,12 +760,18 @@
         <p class="confirm-subtitle">
           Cảm ơn bạn đã tin chọn <strong>Chạm</strong>. Đội ngũ của chúng tôi sẽ liên hệ xác nhận đơn hàng trong ít phút tới.
         </p>
+        <div class="confirm-payment-box hidden" id="confirmPaymentBox"></div>
         <div class="confirm-receipt" id="confirmReceipt">
           <!-- Populated dynamically -->
         </div>
-        <button type="button" class="btn btn-primary btn-lg" id="finishOrderBtn">
-          Tiếp tục mua sắm
-        </button>
+        <div class="confirm-actions">
+          <a href="https://zalo.me/0325331020" id="confirmZaloBtn" class="btn btn-zalo btn-lg" target="_blank" rel="noopener noreferrer">
+            Nhắn xác nhận qua Zalo
+          </a>
+          <button type="button" class="btn btn-primary btn-lg" id="finishOrderBtn">
+            Tiếp tục mua sắm
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -803,6 +810,11 @@
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script src="app.js?v=202604j"></script>
+  <!-- Vercel Web Analytics -->
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script src="app.js?v=202604l"></script>
 </body>
 </html>

@@ -2190,22 +2190,6 @@ ul {
   min-width: 180px;
 }
 
-.qv-secondary-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px dashed var(--border-subtle);
-}
-
-.qv-secondary-actions .btn {
-  flex: 1 1 160px;
-  min-height: 38px;
-  font-size: 0.82rem;
-}
-
 .qty-control {
   display: inline-flex;
   align-items: center;
@@ -3920,10 +3904,6 @@ img.img-fallback {
 
   .qv-image-box {
     max-height: 360px;
-  }
-
-  .qv-secondary-actions .btn {
-    flex: 1 1 100%;
   }
 }
 

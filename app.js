@@ -1630,7 +1630,6 @@
     const variant = product.variants[state.quickViewVariantIdx] || product.variants[0];
     const savePct = calcSavePercent(variant.price, variant.originalPrice);
     const outOfStock = product.inStock === false;
-    const settings = getSettings();
     const images = getProductImages(product);
     const activeImgIdx = Math.max(0, Math.min(images.length - 1, state.quickViewImageIdx || 0));
     state.quickViewImageIdx = activeImgIdx;
@@ -1704,14 +1703,6 @@
           </div>
           <button type="button" class="btn btn-primary btn-md" style="flex: 1;" data-action="qv-add" ${outOfStock ? 'disabled' : ''}>
             ${outOfStock ? 'Tạm hết hàng' : `Thêm vào giỏ &bull; ${formatVND(variant.price * state.quickViewQty)}`}
-          </button>
-        </div>
-        <div class="qv-secondary-actions">
-          <a href="${escapeHtml(settings.zaloUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-zalo-outline btn-sm" data-action="qv-zalo">
-            Nhắn Zalo tư vấn món này
-          </a>
-          <button type="button" class="btn btn-secondary btn-sm" data-action="qv-share">
-            Sao chép link sản phẩm
           </button>
         </div>
       </div>
@@ -1939,23 +1930,6 @@
       } else if (action === 'qv-img-select') {
         state.quickViewImageIdx = Number(target.dataset.imgIdx || 0);
         renderQuickView();
-      } else if (action === 'qv-share') {
-        const shareUrl = buildProductShareUrl(state.quickViewProductId);
-        copyTextToClipboard(shareUrl);
-        showToast('Đã sao chép link sản phẩm — gửi ngay cho bạn bè/khách nhé!');
-        const orig = target.textContent;
-        target.textContent = '✓ Đã sao chép link';
-        setTimeout(() => { target.textContent = orig; }, 1800);
-      } else if (action === 'qv-zalo') {
-        const product = state.data.products.find((p) => p.id === state.quickViewProductId);
-        if (product) {
-          const variant = product.variants[state.quickViewVariantIdx] || product.variants[0];
-          const shareUrl = buildProductShareUrl(product.id);
-          const msg = `Chào Chạm, mình muốn tư vấn: ${product.name} (${variant.weight} - ${formatVND(variant.price)}). Link: ${shareUrl}`;
-          copyTextToClipboard(msg);
-          showToast('Đã sao chép tên sản phẩm — bạn dán gửi Zalo cho Chạm nhé!');
-          trackEvent('contact_zalo', { source: 'quick_view', product_id: product.id, product_name: product.name });
-        }
       }
     });
 

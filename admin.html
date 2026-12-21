@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="admin.css?v=202604e" />
+  <link rel="stylesheet" href="admin.css?v=202604f" />
 </head>
 <body>
   <!-- Login Gate -->
@@ -382,73 +382,51 @@
             </div>
           </div>
 
-          <div class="two-col-grid">
-            <div class="card">
-              <h3>Thanh toán chuyển khoản VietQR tự động</h3>
-              <p class="card-sub">Nhập tài khoản nhận tiền để web tự tạo mã QR điền sẵn số tiền &amp; mã đơn khi khách chọn chuyển khoản.</p>
-              <div class="form-grid">
-                <div class="field full">
-                  <label for="setBankId">Ngân hàng nhận tiền</label>
-                  <select id="setBankId" class="input">
-                    <option value="">-- Chưa cấu hình --</option>
-                    <option value="MB">MB Bank</option>
-                    <option value="VCB">Vietcombank</option>
-                    <option value="TCB">Techcombank</option>
-                    <option value="ACB">ACB</option>
-                    <option value="BIDV">BIDV</option>
-                    <option value="ICB">VietinBank</option>
-                    <option value="VPB">VPBank</option>
-                    <option value="TPB">TPBank</option>
-                    <option value="STB">Sacombank</option>
-                    <option value="VIB">VIB</option>
-                    <option value="SHB">SHB</option>
-                    <option value="OCB">OCB</option>
-                    <option value="HDB">HDBank</option>
-                    <option value="MSB">MSB</option>
-                    <option value="VBA">Agribank</option>
-                    <option value="EIB">Eximbank</option>
-                    <option value="LPB">LPBank</option>
-                    <option value="SEAB">SeABank</option>
-                    <option value="CAKE">CAKE by VPBank</option>
-                    <option value="TIMO">Timo</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="setBankAccountNo">Số tài khoản</label>
-                  <input type="text" id="setBankAccountNo" class="input" placeholder="VD: 0325331020" inputmode="numeric" />
-                </div>
-                <div class="field">
-                  <label for="setBankAccountName">Tên chủ tài khoản</label>
-                  <input type="text" id="setBankAccountName" class="input" placeholder="VD: NGUYEN DAC DUYEN" />
-                </div>
-                <div class="field full">
-                  <label for="setBankNote">Ghi chú hướng dẫn chuyển khoản (tùy chọn)</label>
-                  <input type="text" id="setBankNote" class="input" placeholder="VD: Sau khi chuyển khoản, gửi bill qua Zalo giúp Chạm nhé!" />
-                </div>
+          <div class="card">
+            <h3>Thanh toán chuyển khoản VietQR tự động</h3>
+            <p class="card-sub">Nhập tài khoản nhận tiền để web tự tạo mã QR điền sẵn số tiền &amp; mã đơn khi khách chọn chuyển khoản.</p>
+            <div class="form-grid">
+              <div class="field full">
+                <label for="setBankId">Ngân hàng nhận tiền</label>
+                <select id="setBankId" class="input">
+                  <option value="">-- Chưa cấu hình --</option>
+                  <option value="MB">MB Bank</option>
+                  <option value="VCB">Vietcombank</option>
+                  <option value="TCB">Techcombank</option>
+                  <option value="ACB">ACB</option>
+                  <option value="BIDV">BIDV</option>
+                  <option value="ICB">VietinBank</option>
+                  <option value="VPB">VPBank</option>
+                  <option value="TPB">TPBank</option>
+                  <option value="STB">Sacombank</option>
+                  <option value="VIB">VIB</option>
+                  <option value="SHB">SHB</option>
+                  <option value="OCB">OCB</option>
+                  <option value="HDB">HDBank</option>
+                  <option value="MSB">MSB</option>
+                  <option value="VBA">Agribank</option>
+                  <option value="EIB">Eximbank</option>
+                  <option value="LPB">LPBank</option>
+                  <option value="SEAB">SeABank</option>
+                  <option value="CAKE">CAKE by VPBank</option>
+                  <option value="TIMO">Timo</option>
+                </select>
               </div>
-              <div class="vietqr-preview-box" id="adminVietQrPreview">
-                <p class="vietqr-preview-caption">Chọn ngân hàng &amp; nhập số tài khoản để xem trước mã VietQR mẫu (100.000đ).</p>
+              <div class="field">
+                <label for="setBankAccountNo">Số tài khoản</label>
+                <input type="text" id="setBankAccountNo" class="input" placeholder="VD: 0325331020" inputmode="numeric" />
+              </div>
+              <div class="field">
+                <label for="setBankAccountName">Tên chủ tài khoản</label>
+                <input type="text" id="setBankAccountName" class="input" placeholder="VD: NGUYEN DAC DUYEN" />
+              </div>
+              <div class="field full">
+                <label for="setBankNote">Ghi chú hướng dẫn chuyển khoản (tùy chọn)</label>
+                <input type="text" id="setBankNote" class="input" placeholder="VD: Sau khi chuyển khoản, gửi bill qua Zalo giúp Chạm nhé!" />
               </div>
             </div>
-
-            <div class="card">
-              <h3>Đo lường lượt xem &amp; Quảng cáo</h3>
-              <p class="card-sub">Theo dõi lượng khách vào web, sản phẩm được xem nhiều và hiệu quả quảng cáo Facebook/Google.</p>
-              <div class="analytics-status-banner">
-                <span class="analytics-status-pill">✓ Vercel Web Analytics: Đang bật</span>
-                <a href="https://vercel.com/duyen19/cham/analytics" target="_blank" rel="noopener" class="analytics-dash-link">Xem báo cáo &nearr;</a>
-              </div>
-              <div class="form-grid">
-                <div class="field full">
-                  <label for="setGa4Id">Google Analytics 4 Measurement ID (tùy chọn)</label>
-                  <input type="text" id="setGa4Id" class="input" placeholder="VD: G-XXXXXXXXXX" />
-                </div>
-                <div class="field full">
-                  <label for="setFbPixelId">Meta / Facebook Pixel ID (tùy chọn)</label>
-                  <input type="text" id="setFbPixelId" class="input" placeholder="VD: 123456789012345" />
-                </div>
-              </div>
-              <p class="analytics-note">Hệ thống tự động ghi nhận sự kiện khi có GA4 / Meta Pixel: <strong>Xem sản phẩm</strong>, <strong>Thêm giỏ hàng</strong>, <strong>Bắt đầu đặt hàng</strong>, <strong>Đặt hàng thành công</strong>, và <strong>Nhắn Zalo</strong>.</p>
+            <div class="vietqr-preview-box" id="adminVietQrPreview">
+              <p class="vietqr-preview-caption">Chọn ngân hàng &amp; nhập số tài khoản để xem trước mã VietQR mẫu (100.000đ).</p>
             </div>
           </div>
 
@@ -630,6 +608,6 @@
   </div>
 
   <div class="toast-container" id="adminToastContainer" aria-live="polite"></div>
-  <script src="admin.js?v=202604i"></script>
+  <script src="admin.js?v=202604j"></script>
 </body>
 </html>

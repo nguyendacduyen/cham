@@ -541,8 +541,7 @@
       featuredComboId: s.featuredComboId || d.featuredComboId,
       featuredComboVariantIdx: Number(s.featuredComboVariantIdx ?? d.featuredComboVariantIdx),
       comboHighlights: Array.isArray(s.comboHighlights) && s.comboHighlights.length ? s.comboHighlights : d.comboHighlights,
-      bank: s.bank || {},
-      analytics: s.analytics || {}
+      bank: s.bank || {}
     };
   }
 
@@ -628,101 +627,6 @@
       window.history.replaceState(null, '', url.pathname + url.search + url.hash);
     } catch {
       // Ignore history errors on restricted origins
-    }
-  }
-
-  let analyticsLoadedKey = '';
-  function initThirdPartyAnalytics() {
-    const cfg = getSettings().analytics || {};
-    const ga4Id = String(cfg.ga4Id || '').trim().toUpperCase();
-    const fbPixelId = String(cfg.fbPixelId || '').replace(/\D+/g, '');
-    const key = `${ga4Id}|${fbPixelId}`;
-    if (key === '|' || analyticsLoadedKey === key) return;
-    analyticsLoadedKey = key;
-
-    if (/^G-[A-Z0-9]{6,20}$/.test(ga4Id) && !window.__chamGa4Loaded) {
-      window.__chamGa4Loaded = true;
-      const s = document.createElement('script');
-      s.async = true;
-      s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ga4Id)}`;
-      document.head.appendChild(s);
-      window.dataLayer = window.dataLayer || [];
-      window.gtag = function gtag() { window.dataLayer.push(arguments); };
-      window.gtag('js', new Date());
-      window.gtag('config', ga4Id);
-    }
-
-    if (/^\d{8,20}$/.test(fbPixelId) && !window.__chamFbPixelLoaded) {
-      window.__chamFbPixelLoaded = true;
-      /* eslint-disable */
-      !(function (f, b, e, v, n, t, s) {
-        if (f.fbq) return;
-        n = f.fbq = function () {
-          n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
-        };
-        if (!f._fbq) f._fbq = n;
-        n.push = n; n.loaded = !0; n.version = '2.0';
-        n.queue = [];
-        t = b.createElement(e); t.async = !0; t.src = v;
-        s = b.getElementsByTagName(e)[0];
-        s.parentNode.insertBefore(t, s);
-      })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
-      /* eslint-enable */
-      window.fbq('init', fbPixelId);
-      window.fbq('track', 'PageView');
-    }
-  }
-
-  function trackEvent(eventName, params = {}) {
-    try {
-      if (typeof window.va === 'function') {
-        window.va('event', { name: eventName, data: params });
-      }
-      if (typeof window.gtag === 'function') {
-        const gaMap = {
-          view_product: 'view_item',
-          add_to_cart: 'add_to_cart',
-          begin_checkout: 'begin_checkout',
-          purchase: 'purchase',
-          contact_zalo: 'contact'
-        };
-        window.gtag('event', gaMap[eventName] || eventName, params);
-      }
-      if (typeof window.fbq === 'function') {
-        if (eventName === 'view_product') {
-          window.fbq('track', 'ViewContent', {
-            content_ids: [params.product_id],
-            content_name: params.product_name,
-            content_type: 'product',
-            value: Number(params.value || 0),
-            currency: 'VND'
-          });
-        } else if (eventName === 'add_to_cart') {
-          window.fbq('track', 'AddToCart', {
-            content_ids: [params.product_id],
-            content_name: params.product_name,
-            content_type: 'product',
-            value: Number(params.value || 0),
-            currency: 'VND'
-          });
-        } else if (eventName === 'begin_checkout') {
-          window.fbq('track', 'InitiateCheckout', {
-            value: Number(params.value || 0),
-            currency: 'VND',
-            num_items: Number(params.items_count || 1)
-          });
-        } else if (eventName === 'purchase') {
-          window.fbq('track', 'Purchase', {
-            value: Number(params.value || 0),
-            currency: 'VND',
-            order_id: params.order_id
-          });
-        } else if (eventName === 'contact_zalo') {
-          window.fbq('track', 'Contact', { source: params.source || 'web' });
-        }
-      }
-    } catch {
-      // Never break UX on analytics failure
     }
   }
 
@@ -1491,14 +1395,6 @@
     renderCart();
     triggerCartBounce();
     spawnFlyToCart(sourceEl);
-    trackEvent('add_to_cart', {
-      product_id: product.id,
-      product_name: product.name,
-      variant: variant.weight,
-      value: variant.price * qty,
-      currency: 'VND',
-      quantity: qty
-    });
     showToast(`Đã thêm ${product.name} (${variant.weight}) vào giỏ hàng`);
   }
 
@@ -1609,14 +1505,6 @@
     state.quickViewImageIdx = 0;
 
     syncProductUrl(productId);
-    const variant = product.variants[state.quickViewVariantIdx] || product.variants[0];
-    trackEvent('view_product', {
-      product_id: product.id,
-      product_name: product.name,
-      category: product.category,
-      value: variant?.price || 0,
-      currency: 'VND'
-    });
 
     renderQuickView();
     dom.quickViewBackdrop.classList.add('open');
@@ -1759,8 +1647,7 @@
     dom.checkoutError.classList.add('hidden');
     if (dom.confirmPaymentBox) dom.confirmPaymentBox.classList.add('hidden');
 
-    const { subtotal, discount, shipping, total, totalQty } = getCartTotals();
-    trackEvent('begin_checkout', { value: total, currency: 'VND', items_count: totalQty });
+    const { subtotal, discount, shipping, total } = getCartTotals();
 
     dom.checkoutItemsMini.innerHTML = state.cart
       .map(
@@ -2201,14 +2088,6 @@
         <div class="receipt-row receipt-total"><span>Tổng thanh toán</span><span>${formatVND(total)}</span></div>
       `;
 
-      trackEvent('purchase', {
-        order_id: orderCode,
-        value: total,
-        currency: 'VND',
-        payment_method: payment,
-        items_count: state.cart.reduce((sum, it) => sum + it.qty, 0)
-      });
-
       state.cart = [];
       state.promoCode = '';
       dom.promoInput.value = '';
@@ -2241,7 +2120,6 @@
           copyTextToClipboard(state.lastOrderSummaryText);
           showToast('Đã sao chép thông tin đơn hàng — bạn dán gửi Zalo cho Chạm nhé!');
         }
-        trackEvent('contact_zalo', { source: 'order_confirm' });
       });
     }
 
@@ -2364,7 +2242,6 @@
   async function init() {
     loadCart();
     await loadStoreData();
-    initThirdPartyAnalytics();
     syncCartPrices();
     renderSiteContent();
     renderProducts();

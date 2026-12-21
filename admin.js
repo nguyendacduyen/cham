@@ -496,10 +496,6 @@
     if ($('setBankNote')) $('setBankNote').value = bank.note || '';
     renderAdminVietQrPreview();
 
-    const analytics = s.analytics || {};
-    if ($('setGa4Id')) $('setGa4Id').value = analytics.ga4Id || '';
-    if ($('setFbPixelId')) $('setFbPixelId').value = analytics.fbPixelId || '';
-
     renderNotifyStatus();
   }
 
@@ -653,10 +649,6 @@
       accountName,
       note: bankNote
     };
-
-    const ga4Id = ($('setGa4Id')?.value || '').trim().toUpperCase();
-    const fbPixelId = ($('setFbPixelId')?.value || '').replace(/\D+/g, '');
-    s.analytics = { ga4Id, fbPixelId };
 
     const hero = (state.storeData.hero = state.storeData.hero || {});
     hero.eyebrow = $('heroEyebrowInput').value.trim();

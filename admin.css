@@ -242,7 +242,7 @@ a { color: inherit; text-decoration: none; }
 .notify-setup-guide code { background: rgba(255,255,255,0.85); border: 1px solid var(--border); border-radius: 6px; padding: 1px 5px; font-size: 0.8rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .notify-setup-guide.is-configured { opacity: 0.82; border-style: solid; background: var(--bg); }
 
-/* Product Multi-Image Gallery & VietQR / Analytics Settings */
+/* Product Multi-Image Gallery & VietQR Settings */
 .prod-thumb-media { position: relative; aspect-ratio: 3 / 4; background: #F6EFE6; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .prod-thumb-media img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .prod-img-count-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 0.72rem; font-weight: 600; color: var(--muted); background: var(--warm); padding: 2px 8px; border-radius: 999px; margin-left: 4px; }
@@ -251,10 +251,6 @@ a { color: inherit; text-decoration: none; }
 .vietqr-preview-box.has-qr { border-style: solid; background: #FFFFFF; }
 .vietqr-preview-box img { width: 100%; max-width: 240px; height: auto; border-radius: 10px; border: 1px solid var(--border); display: block; }
 .vietqr-preview-caption { font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
-.analytics-status-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 11px 14px; border-radius: 12px; background: var(--green-bg); border: 1px solid #BBF7D0; margin-bottom: 14px; }
-.analytics-status-pill { font-size: 0.82rem; font-weight: 700; color: var(--green); }
-.analytics-dash-link { font-size: 0.8rem; font-weight: 600; color: var(--chili); text-decoration: underline; white-space: nowrap; }
-.analytics-note { margin-top: 10px; font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
 
 /* Toast */
 .toast-container { position: fixed; top: 16px; right: 16px; z-index: 200; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }

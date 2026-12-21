@@ -31,7 +31,7 @@ export async function POST(request) {
       name: 'Nguyễn Văn Minh (Đơn kiểm tra)',
       phone: '0901 234 567',
       address: '44 Trần Bình Trọng, P.5, Q.Bình Thạnh, TP.HCM',
-      note: 'Đây là email kiểm tra cấu hình thông báo đơn hàng qua Resend.'
+      note: 'Đây là email kiểm tra cấu hình thông báo đơn hàng tự động.'
     },
     items: [
       {

@@ -556,13 +556,14 @@
       state.notifyStatus = await res.json();
       renderNotifyStatus();
       if (showToast) {
-        toast(state.notifyStatus.configured ? 'Đã kích hoạt thông báo email Resend' : 'Chưa cấu hình đầy đủ biến môi trường Resend');
+        const providerLabel = state.notifyStatus.provider === 'smtp' ? 'Gmail SMTP' : 'Resend';
+        toast(state.notifyStatus.configured ? `Đã kích hoạt thông báo qua ${providerLabel}` : 'Chưa cấu hình đầy đủ biến môi trường Email');
       }
     } catch (err) {
       console.error('Load notify status error:', err);
-      state.notifyStatus = { configured: false, hasApiKey: false, hasRecipient: false, recipients: [], from: '', loadError: true };
+      state.notifyStatus = { configured: false, provider: 'none', hasSmtpUser: false, hasSmtpPass: false, hasApiKey: false, hasRecipient: false, recipients: [], from: '', loadError: true };
       renderNotifyStatus();
-      if (showToast) toast('Không kiểm tra được trạng thái email Resend');
+      if (showToast) toast('Không kiểm tra được trạng thái email thông báo');
     }
   }
 
@@ -591,7 +592,11 @@
     }
 
     const configured = Boolean(info.configured);
-    badge.textContent = configured ? 'Đã kết nối Resend' : 'Chưa cấu hình';
+    const provider = info.provider || (info.hasApiKey ? 'resend' : 'none');
+    const badgeLabel = configured
+      ? (provider === 'smtp' ? 'Đã kết nối Gmail SMTP' : 'Đã kết nối Resend')
+      : 'Chưa cấu hình';
+    badge.textContent = badgeLabel;
     badge.className = `notify-badge ${configured ? 'ok' : 'pending'}`;
     testBtn.disabled = !configured;
     if (guide) guide.classList.toggle('is-configured', configured);
@@ -600,18 +605,22 @@
       ? info.recipients.join(', ')
       : 'Chưa thiết lập';
 
+    const senderVal = info.hasSmtpUser
+      ? `${info.smtpUser} (${info.hasSmtpPass ? 'đủ mật khẩu ứng dụng' : 'thiếu SMTP_PASS'})`
+      : (info.hasApiKey ? 'Dùng Resend API' : 'Chưa thêm SMTP_USER / SMTP_PASS');
+
     summary.innerHTML = `
       <div class="notify-meta-item">
-        <span class="notify-meta-label">RESEND_API_KEY</span>
-        <span class="notify-meta-value ${info.hasApiKey ? 'ok' : 'missing'}">${info.hasApiKey ? '✓ Đã cấu hình' : 'Chưa thêm trên Vercel'}</span>
+        <span class="notify-meta-label">GMAIL SMTP (SMTP_USER / SMTP_PASS)</span>
+        <span class="notify-meta-value ${info.hasSmtpUser && info.hasSmtpPass ? 'ok' : 'missing'}">${esc(senderVal)}</span>
       </div>
       <div class="notify-meta-item">
-        <span class="notify-meta-label">ORDER_NOTIFY_EMAIL</span>
+        <span class="notify-meta-label">ORDER_NOTIFY_EMAIL (Nhận đơn)</span>
         <span class="notify-meta-value ${info.hasRecipient ? 'ok' : 'missing'}">${esc(recipientsText)}</span>
       </div>
       <div class="notify-meta-item">
-        <span class="notify-meta-label">ORDER_FROM_EMAIL</span>
-        <span class="notify-meta-value">${esc(info.from || 'Chạm — Đơn hàng mới <onboarding@resend.dev>')}</span>
+        <span class="notify-meta-label">RESEND_API_KEY (Tùy chọn)</span>
+        <span class="notify-meta-value ${info.hasApiKey ? 'ok' : ''}">${info.hasApiKey ? '✓ Đã cấu hình' : 'Chưa dùng'}</span>
       </div>
     `;
   }
@@ -1783,7 +1792,8 @@
               resultEl.textContent = msg;
               resultEl.className = 'notify-result ok';
             }
-            toast('Đã gửi email kiểm tra qua Resend');
+            const providerLabel = data.provider === 'smtp' ? 'Gmail SMTP' : 'Resend';
+            toast(`Đã gửi email kiểm tra qua ${providerLabel}`);
           } else {
             const msg = data.error || 'Không gửi được email kiểm tra.';
             if (resultEl) {

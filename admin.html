@@ -432,10 +432,10 @@
 
           <div class="card" id="orderNotifyCard">
             <div class="card-head">
-              <h3>Thông báo đơn hàng qua Email (Resend)</h3>
+              <h3>Thông báo đơn hàng qua Email (Gmail / Resend)</h3>
               <span class="notify-badge pending" id="notifyStatusBadge">Đang kiểm tra...</span>
             </div>
-            <p class="card-sub">Mỗi khi có khách đặt đơn thành công trên web Chạm, hệ thống sẽ tự động gửi chi tiết đơn hàng về email nhận thông báo qua Resend (miễn phí 3.000 mail/tháng).</p>
+            <p class="card-sub">Mỗi khi có khách đặt đơn thành công trên web Chạm, hệ thống tự động gửi chi tiết đơn hàng về <strong>bất kỳ email nào</strong> qua <strong>Gmail (Mật khẩu ứng dụng)</strong> hoặc qua <strong>Resend</strong>.</p>
             <div class="notify-meta-grid" id="notifyConfigSummary"></div>
             <div class="notify-actions">
               <button type="button" class="btn btn-primary btn-sm" id="sendTestEmailBtn" disabled>Gửi email thử ngay</button>
@@ -443,13 +443,14 @@
             </div>
             <p class="notify-result hidden" id="notifyTestResult" role="status"></p>
             <div class="notify-setup-guide" id="notifySetupGuide">
-              <strong>Hướng dẫn kích hoạt nhanh (3 bước):</strong>
+              <strong>Cách 1 — Dùng Gmail của anh (khuyên dùng, gửi tới bất kỳ email nào, miễn phí ~500 mail/ngày):</strong>
               <ol>
-                <li>Đăng ký miễn phí tại <a href="https://resend.com" target="_blank" rel="noopener">resend.com</a> và tạo một <strong>API Key</strong> (bắt đầu bằng <code>re_...</code>).</li>
-                <li>Vào <strong>Vercel Project Settings &rarr; Environment Variables</strong> và thêm 2 biến:
-                  <code>RESEND_API_KEY</code> (dán API Key) và <code>ORDER_NOTIFY_EMAIL</code> (email nhận đơn — khi dùng địa chỉ gửi mặc định <code>onboarding@resend.dev</code> hãy nhập trùng email đăng ký Resend).</li>
-                <li>Bấm <strong>Redeploy</strong> bản mới nhất trên Vercel, sau đó quay lại đây bấm <strong>“Kiểm tra lại”</strong> &rarr; <strong>“Gửi email thử ngay”</strong>.</li>
+                <li>Vào <a href="https://myaccount.google.com/security" target="_blank" rel="noopener">Bảo mật tài khoản Google</a> &rarr; bật <strong>Xác minh 2 bước</strong> &rarr; tìm <strong>Mật khẩu ứng dụng (App Passwords)</strong> &rarr; tạo mật khẩu mới (16 ký tự).</li>
+                <li>Vào <a href="https://vercel.com/duyen19/cham/settings/environment-variables" target="_blank" rel="noopener">Vercel Environment Variables</a> và thêm 3 biến (chọn <code>Production</code>):
+                  <code>SMTP_USER</code> (Gmail gửi đi), <code>SMTP_PASS</code> (16 ký tự vừa tạo), và <code>ORDER_NOTIFY_EMAIL</code> (email nhận đơn — 1 hoặc nhiều email cách nhau dấu phẩy).</li>
+                <li>Bấm <strong>Redeploy</strong> trên Vercel, sau đó quay lại đây bấm <strong>“Kiểm tra lại”</strong> &rarr; <strong>“Gửi email thử ngay”</strong>.</li>
               </ol>
+              <p style="margin-top:8px;font-size:0.79rem;color:var(--muted);">Cách 2 (tùy chọn): Dùng Resend bằng biến <code>RESEND_API_KEY</code> + <code>ORDER_NOTIFY_EMAIL</code> (cần xác minh tên miền nếu gửi tới email khác).</p>
             </div>
           </div>
         </section>
@@ -608,6 +609,6 @@
   </div>
 
   <div class="toast-container" id="adminToastContainer" aria-live="polite"></div>
-  <script src="admin.js?v=202604j"></script>
+  <script src="admin.js?v=202604k"></script>
 </body>
 </html>

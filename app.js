@@ -966,6 +966,9 @@
       if (heroFrame) {
         heroFrame.style.setProperty('--hero-bg', cssBgUrl(heroImgSrc));
       }
+      document.documentElement.style.setProperty('--hero-full-bg', cssBgUrl(heroImgSrc));
+      const fullBgImg = document.querySelector('#fullBgBackdrop img');
+      if (fullBgImg) fullBgImg.src = heroImgSrc;
       attachImageFallback(dom.heroImage);
     }
 
@@ -2259,11 +2262,104 @@
     blossomLayer.appendChild(frag);
   }
 
+  function initFullBgPreview() {
+    let rawMode = '';
+    try {
+      rawMode = (new URLSearchParams(window.location.search).get('bg') || '').trim().toLowerCase();
+    } catch {
+      rawMode = '';
+    }
+    if (!rawMode) return;
+
+    const normalizeMode = (m) => {
+      if (m === 'page' || m === 'all') return 'page';
+      if (m === 'origin' || m === 'default' || m === 'off') return 'origin';
+      return 'hero';
+    };
+
+    const hero = state.data.hero || FALLBACK_DATA.hero;
+    const heroImgSrc = hero.image || state.data.heroImage || FALLBACK_DATA.heroImage;
+    if (heroImgSrc) {
+      document.documentElement.style.setProperty('--hero-full-bg', cssBgUrl(heroImgSrc));
+    }
+
+    let backdrop = document.getElementById('fullBgBackdrop');
+    if (!backdrop) {
+      backdrop = document.createElement('div');
+      backdrop.id = 'fullBgBackdrop';
+      backdrop.className = 'fullbg-backdrop';
+      backdrop.setAttribute('aria-hidden', 'true');
+      const img = document.createElement('img');
+      img.alt = '';
+      if (heroImgSrc) img.src = heroImgSrc;
+      backdrop.appendChild(img);
+      document.body.insertBefore(backdrop, document.body.firstChild);
+    }
+
+    let bar = document.getElementById('bgPreviewBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'bgPreviewBar';
+      bar.className = 'bg-preview-bar';
+      bar.setAttribute('role', 'region');
+      bar.setAttribute('aria-label', 'Chế độ xem thử nền full màn hình');
+      bar.innerHTML = `
+        <button type="button" class="bg-preview-btn" data-bg-mode="origin">Bản gốc</button>
+        <button type="button" class="bg-preview-btn" data-bg-mode="hero">Hero Full</button>
+        <button type="button" class="bg-preview-btn" data-bg-mode="page">Full toàn trang</button>
+        <button type="button" class="bg-preview-close" title="Thoát xem thử" aria-label="Thoát xem thử">&times;</button>
+      `;
+      document.body.appendChild(bar);
+    }
+
+    const applyMode = (mode) => {
+      const clean = normalizeMode(mode);
+      document.body.classList.remove('bg-preview-hero', 'bg-preview-page');
+      if (clean === 'hero') document.body.classList.add('bg-preview-hero');
+      else if (clean === 'page') document.body.classList.add('bg-preview-page');
+
+      bar.querySelectorAll('.bg-preview-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.bgMode === clean);
+      });
+
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('bg', clean);
+        window.history.replaceState({}, '', url.toString());
+      } catch {
+        // Ignore history restrictions
+      }
+    };
+
+    bar.addEventListener('click', (e) => {
+      const btn = e.target.closest('.bg-preview-btn');
+      if (btn) {
+        applyMode(btn.dataset.bgMode);
+        return;
+      }
+      if (e.target.closest('.bg-preview-close')) {
+        document.body.classList.remove('bg-preview-hero', 'bg-preview-page');
+        bar.remove();
+        backdrop.remove();
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.delete('bg');
+          window.history.replaceState({}, '', url.toString());
+        } catch {
+          // Ignore history restrictions
+        }
+      }
+    });
+
+    applyMode(rawMode);
+  }
+
   async function init() {
     loadCart();
     await loadStoreData();
     syncCartPrices();
     renderSiteContent();
+    initFullBgPreview();
     renderProducts();
     renderReviews();
     renderCart();

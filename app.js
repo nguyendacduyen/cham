@@ -2159,84 +2159,104 @@
     });
   }
 
-  function initChristmasAtmosphere() {
+  function initTetBlossomAtmosphere() {
     const isMobile = window.innerWidth <= 720;
 
-    // 1. Subtle twinkling Christmas fairy lights under navbar
-    const lightsEl = document.getElementById('xmasLights');
-    if (lightsEl) {
-      const bulbCount = isMobile ? 12 : 24;
-      const palette = ['gold', 'red', 'green', 'warm'];
-      const lightsFrag = document.createDocumentFragment();
-      for (let i = 0; i < bulbCount; i += 1) {
-        const bulb = document.createElement('span');
-        bulb.className = `xmas-bulb xmas-bulb-${palette[i % palette.length]}`;
-        const dur = (1.9 + (i % 4) * 0.5).toFixed(2);
-        const delay = (-((i * 0.43) % 2.4)).toFixed(2);
-        bulb.style.setProperty('--twinkle-dur', `${dur}s`);
-        bulb.style.setProperty('--twinkle-delay', `${delay}s`);
-        lightsFrag.appendChild(bulb);
-      }
-      lightsEl.innerHTML = '';
-      lightsEl.appendChild(lightsFrag);
-    }
+    // Gentle falling Hoa Mai (yellow apricot) & Hoa Dao (pink peach) blossoms & petals
+    const blossomLayer = document.getElementById('tetBlossomLayer');
+    if (!blossomLayer) return;
 
-    // 2. Crisp falling winter snowflakes (visible on both warm cream & dark backgrounds)
-    const snowLayer = document.getElementById('winterSnowLayer');
-    if (!snowLayer) return;
-
-    const crystalSvg = `
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-        <line x1="12" y1="2" x2="12" y2="22" />
-        <line x1="3.4" y1="7" x2="20.6" y2="17" />
-        <line x1="3.4" y1="17" x2="20.6" y2="7" />
-        <path d="M9.4 4.8L12 7.2L14.6 4.8M9.4 19.2L12 16.8L14.6 19.2" />
-        <path d="M5.4 10.6L8 9.6L7.4 7M18.6 13.4L16 14.4L16.6 17" />
-        <circle cx="12" cy="12" r="2.2" fill="#FFFFFF" stroke="currentColor" stroke-width="1.2" />
+    const maiFlowerSvg = `
+      <svg viewBox="0 0 32 32" fill="none">
+        <g transform="translate(16 16)">
+          <ellipse cx="0" cy="-7.6" rx="4.4" ry="5.6" fill="#FFD54F" stroke="#E09F1F" stroke-width="0.7" />
+          <ellipse cx="0" cy="-7.6" rx="4.4" ry="5.6" fill="#FFCA28" stroke="#E09F1F" stroke-width="0.7" transform="rotate(72)" />
+          <ellipse cx="0" cy="-7.6" rx="4.4" ry="5.6" fill="#FFD54F" stroke="#E09F1F" stroke-width="0.7" transform="rotate(144)" />
+          <ellipse cx="0" cy="-7.6" rx="4.4" ry="5.6" fill="#FFCA28" stroke="#E09F1F" stroke-width="0.7" transform="rotate(216)" />
+          <ellipse cx="0" cy="-7.6" rx="4.4" ry="5.6" fill="#FFE082" stroke="#E09F1F" stroke-width="0.7" transform="rotate(288)" />
+          <circle cx="0" cy="0" r="2.7" fill="#D97706" />
+          <circle cx="-1.3" cy="-2.2" r="0.85" fill="#FFF8DC" />
+          <circle cx="1.9" cy="-1.4" r="0.85" fill="#FFF8DC" />
+          <circle cx="1.6" cy="1.8" r="0.85" fill="#FFF8DC" />
+          <circle cx="-1.8" cy="1.5" r="0.85" fill="#FFF8DC" />
+        </g>
       </svg>`;
 
-    const softDotSvg = `
-      <svg viewBox="0 0 16 16" fill="none">
-        <circle cx="8" cy="8" r="6.5" fill="currentColor" opacity="0.4" />
-        <circle cx="8" cy="8" r="4.2" fill="#FFFFFF" stroke="currentColor" stroke-width="1.2" />
+    const daoFlowerSvg = `
+      <svg viewBox="0 0 32 32" fill="none">
+        <g transform="translate(16 16)">
+          <ellipse cx="0" cy="-7.4" rx="4.2" ry="5.6" fill="#F8A1C0" stroke="#D85C8A" stroke-width="0.7" />
+          <ellipse cx="0" cy="-7.4" rx="4.2" ry="5.6" fill="#F482AC" stroke="#D85C8A" stroke-width="0.7" transform="rotate(72)" />
+          <ellipse cx="0" cy="-7.4" rx="4.2" ry="5.6" fill="#FBB3CE" stroke="#D85C8A" stroke-width="0.7" transform="rotate(144)" />
+          <ellipse cx="0" cy="-7.4" rx="4.2" ry="5.6" fill="#F482AC" stroke="#D85C8A" stroke-width="0.7" transform="rotate(216)" />
+          <ellipse cx="0" cy="-7.4" rx="4.2" ry="5.6" fill="#F8A1C0" stroke="#D85C8A" stroke-width="0.7" transform="rotate(288)" />
+          <circle cx="0" cy="0" r="2.5" fill="#C2185B" />
+          <circle cx="-1.2" cy="-2.1" r="0.85" fill="#FFE082" />
+          <circle cx="1.8" cy="-1.3" r="0.85" fill="#FFE082" />
+          <circle cx="1.5" cy="1.7" r="0.85" fill="#FFE082" />
+          <circle cx="-1.7" cy="1.4" r="0.85" fill="#FFE082" />
+        </g>
       </svg>`;
 
-    const count = isMobile ? 12 : 22;
+    const maiPetalSvg = `
+      <svg viewBox="0 0 20 20" fill="none">
+        <path d="M10 2C14.2 5.2 15.6 10.6 12.6 15.4C11.4 17.3 8.6 17.3 7.4 15.4C4.4 10.6 5.8 5.2 10 2Z" fill="#FFD54F" stroke="#E09F1F" stroke-width="0.8" />
+        <path d="M10 4.5C11.2 7.5 11.2 11.2 10 14.5" stroke="#F59E0B" stroke-width="0.7" stroke-linecap="round" opacity="0.55" />
+      </svg>`;
+
+    const daoPetalSvg = `
+      <svg viewBox="0 0 20 20" fill="none">
+        <path d="M10 2.4C13.8 5.2 15.5 10.4 12.6 15.3C11.4 17.2 8.6 17.2 7.4 15.3C4.5 10.4 6.2 5.2 10 2.4Z" fill="#F8A1C0" stroke="#D85C8A" stroke-width="0.8" />
+        <path d="M10 4.8C11 7.6 11 11.2 10 14.2" stroke="#D81B60" stroke-width="0.7" stroke-linecap="round" opacity="0.45" />
+      </svg>`;
+
+    const variants = [
+      { kind: 'mai', isFlower: true, svg: maiFlowerSvg },
+      { kind: 'dao', isFlower: true, svg: daoFlowerSvg },
+      { kind: 'mai', isFlower: false, svg: maiPetalSvg },
+      { kind: 'dao', isFlower: false, svg: daoPetalSvg }
+    ];
+
+    const count = isMobile ? 14 : 24;
     const frag = document.createDocumentFragment();
 
     for (let i = 0; i < count; i += 1) {
-      const flake = document.createElement('span');
-      const isCrystal = i % 2 === 0;
-      flake.className = `snow-flake ${isCrystal ? 'snow-crystal' : 'snow-dot'}`;
+      const spec = variants[i % variants.length];
+      const item = document.createElement('span');
+      item.className = `blossom-item blossom-${spec.kind} ${spec.isFlower ? 'blossom-flower' : 'blossom-petal'}`;
 
-      const x = ((i * 100) / count + ((i % 4) * 2.8 - 4)).toFixed(1);
-      const size = isCrystal
-        ? (isMobile ? 11 + (i % 3) * 3 : 13 + (i % 4) * 3)
-        : (isMobile ? 6 + (i % 3) * 2 : 7 + (i % 3) * 2);
-      const fallDur = (isMobile ? 12 : 11) + (i % 6) * 2.1;
-      const fallDelay = -((i * 1.55) % fallDur);
-      const swayDur = 3.4 + (i % 4) * 0.7;
-      const driftX = (i % 2 === 0 ? 1 : -1) * (18 + (i % 4) * 10);
-      const opacity = isCrystal ? (isMobile ? 0.56 : 0.68) : (isMobile ? 0.5 : 0.62);
+      const x = ((i * 100) / count + ((i % 4) * 2.7 - 3.8)).toFixed(1);
+      const size = spec.isFlower
+        ? (isMobile ? 15 + (i % 3) * 3 : 18 + (i % 4) * 3)
+        : (isMobile ? 10 + (i % 3) * 2 : 12 + (i % 3) * 2);
+      const fallDur = (isMobile ? 12.5 : 11.5) + (i % 6) * 2.2;
+      const fallDelay = -((i * 1.48) % fallDur);
+      const swayDur = 3.2 + (i % 4) * 0.75;
+      const driftX = (i % 2 === 0 ? 1 : -1) * (22 + (i % 4) * 11);
+      const rotStart = (i % 2 === 0 ? -1 : 1) * (16 + (i % 3) * 10);
+      const rotEnd = -rotStart + (i % 2 === 0 ? 28 : -28);
+      const opacity = spec.isFlower ? (isMobile ? 0.78 : 0.86) : (isMobile ? 0.68 : 0.78);
 
-      flake.style.setProperty('--snow-x', `${Math.max(2, Math.min(97, Number(x)))}%`);
-      flake.style.setProperty('--snow-size', `${size}px`);
-      flake.style.setProperty('--fall-dur', `${fallDur}s`);
-      flake.style.setProperty('--fall-delay', `${fallDelay.toFixed(2)}s`);
-      flake.style.setProperty('--sway-dur', `${swayDur}s`);
-      flake.style.setProperty('--sway-delay', `${(-(i * 0.55)).toFixed(2)}s`);
-      flake.style.setProperty('--drift-x', `${driftX}px`);
-      flake.style.setProperty('--snow-opacity', `${opacity}`);
+      item.style.setProperty('--blossom-x', `${Math.max(2, Math.min(97, Number(x)))}%`);
+      item.style.setProperty('--blossom-size', `${size}px`);
+      item.style.setProperty('--fall-dur', `${fallDur}s`);
+      item.style.setProperty('--fall-delay', `${fallDelay.toFixed(2)}s`);
+      item.style.setProperty('--sway-dur', `${swayDur}s`);
+      item.style.setProperty('--sway-delay', `${(-(i * 0.58)).toFixed(2)}s`);
+      item.style.setProperty('--drift-x', `${driftX}px`);
+      item.style.setProperty('--rot-start', `${rotStart}deg`);
+      item.style.setProperty('--rot-end', `${rotEnd}deg`);
+      item.style.setProperty('--blossom-opacity', `${opacity}`);
 
       const inner = document.createElement('span');
-      inner.className = 'snow-flake-inner';
-      inner.innerHTML = isCrystal ? crystalSvg : softDotSvg;
-      flake.appendChild(inner);
-      frag.appendChild(flake);
+      inner.className = 'blossom-inner';
+      inner.innerHTML = spec.svg;
+      item.appendChild(inner);
+      frag.appendChild(item);
     }
 
-    snowLayer.innerHTML = '';
-    snowLayer.appendChild(frag);
+    blossomLayer.innerHTML = '';
+    blossomLayer.appendChild(frag);
   }
 
   async function init() {
@@ -2247,7 +2267,7 @@
     renderProducts();
     renderReviews();
     renderCart();
-    initChristmasAtmosphere();
+    initTetBlossomAtmosphere();
     setupScrollReveal(document);
     startCountdown();
     bindEvents();

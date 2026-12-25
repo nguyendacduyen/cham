@@ -2942,9 +2942,9 @@ img.img-fallback {
 }
 
 /* ==========================================================================
-   Winter Christmas Atmosphere: Gentle Snowfall, Twinkling Fairy Lights & Pine Corners
+   Tet Atmosphere: Gentle Falling Mai & Dao Blossoms & Spring Corner Branches
    ========================================================================== */
-.winter-snow-layer {
+.tet-blossom-layer {
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -2952,191 +2952,101 @@ img.img-fallback {
   overflow: hidden;
 }
 
-.snow-flake {
+.blossom-item {
   position: fixed;
-  top: -36px;
-  left: var(--snow-x, 50%);
-  width: var(--snow-size, 15px);
-  height: var(--snow-size, 15px);
+  top: -40px;
+  left: var(--blossom-x, 50%);
+  width: var(--blossom-size, 18px);
+  height: var(--blossom-size, 18px);
   opacity: 0;
-  color: #D9A441;
-  filter: drop-shadow(0 0 3px rgba(255, 250, 235, 0.95)) drop-shadow(0 1px 2px rgba(140, 92, 24, 0.24));
   will-change: transform, opacity;
-  animation: winterSnowFall var(--fall-dur, 12s) linear var(--fall-delay, 0s) infinite;
+  animation: tetBlossomFall var(--fall-dur, 12s) linear var(--fall-delay, 0s) infinite;
 }
 
-.snow-flake.snow-dot {
-  color: #E5BA63;
-  filter: drop-shadow(0 0 4px rgba(255, 250, 235, 0.95)) drop-shadow(0 1px 2px rgba(140, 92, 24, 0.22));
+.blossom-item.blossom-mai {
+  filter: drop-shadow(0 1px 2px rgba(154, 96, 8, 0.24));
 }
 
-.snow-flake-inner {
+.blossom-item.blossom-dao {
+  filter: drop-shadow(0 1px 2px rgba(173, 46, 98, 0.22));
+}
+
+.blossom-inner {
   display: block;
   width: 100%;
   height: 100%;
   will-change: transform;
-  animation: winterSnowSway var(--sway-dur, 3.6s) ease-in-out var(--sway-delay, 0s) infinite alternate;
+  animation: tetBlossomSway var(--sway-dur, 3.8s) ease-in-out var(--sway-delay, 0s) infinite alternate;
 }
 
-.snow-flake-inner svg {
+.blossom-inner svg {
   width: 100%;
   height: 100%;
   display: block;
 }
 
-@keyframes winterSnowFall {
+@keyframes tetBlossomFall {
   0% {
     transform: translate3d(0, -8vh, 0);
     opacity: 0;
   }
   8% {
-    opacity: var(--snow-opacity, 0.88);
+    opacity: var(--blossom-opacity, 0.9);
   }
   90% {
-    opacity: var(--snow-opacity, 0.88);
+    opacity: var(--blossom-opacity, 0.9);
   }
   100% {
-    transform: translate3d(var(--drift-x, 34px), 110vh, 0);
+    transform: translate3d(var(--drift-x, 38px), 110vh, 0);
     opacity: 0;
   }
 }
 
-@keyframes winterSnowSway {
+@keyframes tetBlossomSway {
   0% {
-    transform: translateX(-14px) rotate(-18deg) scale(0.94);
+    transform: translateX(-16px) rotate(var(--rot-start, -22deg)) scale(0.93);
   }
   100% {
-    transform: translateX(14px) rotate(22deg) scale(1.06);
+    transform: translateX(16px) rotate(var(--rot-end, 26deg)) scale(1.06);
   }
 }
 
-/* Twinkling Christmas Fairy Lights under Navbar */
-.xmas-lights {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -11px;
-  height: 15px;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-around;
-  padding: 0 18px;
-  pointer-events: none;
-  overflow: visible;
-  z-index: 2;
-}
-
-.xmas-lights::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 2px;
-  height: 1.5px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(61, 43, 31, 0.28) 8%,
-    rgba(61, 43, 31, 0.32) 50%,
-    rgba(61, 43, 31, 0.28) 92%,
-    transparent
-  );
-}
-
-.xmas-bulb {
-  position: relative;
-  width: 8px;
-  height: 11px;
-  margin-top: 3px;
-  border-radius: 45% 45% 55% 55%;
-  background: var(--bulb-color, #F7CA74);
-  box-shadow: 0 0 10px 2.5px var(--bulb-glow, rgba(247, 202, 116, 0.82));
-  opacity: 0.95;
-  will-change: opacity, transform;
-  animation: xmasTwinkle var(--twinkle-dur, 2.2s) ease-in-out var(--twinkle-delay, 0s) infinite;
-}
-
-.xmas-bulb::before {
-  content: '';
-  position: absolute;
-  top: -3px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 4px;
-  height: 3px;
-  border-radius: 2px 2px 0 0;
-  background: #3D2B1F;
-}
-
-.xmas-bulb-gold {
-  --bulb-color: #F5B82E;
-  --bulb-glow: rgba(245, 184, 46, 0.85);
-}
-
-.xmas-bulb-red {
-  --bulb-color: #E34234;
-  --bulb-glow: rgba(227, 66, 52, 0.78);
-}
-
-.xmas-bulb-green {
-  --bulb-color: #2EAD5B;
-  --bulb-glow: rgba(46, 173, 91, 0.74);
-}
-
-.xmas-bulb-warm {
-  --bulb-color: #FFE9A3;
-  --bulb-glow: rgba(247, 202, 116, 0.88);
-}
-
-@keyframes xmasTwinkle {
-  0%, 100% {
-    opacity: 0.42;
-    transform: scale(0.86);
-    filter: brightness(0.85);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.12);
-    filter: brightness(1.22);
-  }
-}
-
-.winter-corner-decor {
+.tet-corner-decor {
   position: absolute;
   top: -4px;
-  width: 165px;
-  height: 165px;
+  width: 172px;
+  height: 172px;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.78;
+  opacity: 0.84;
 }
 
-.winter-corner-left {
+.tet-corner-left {
   left: -6px;
 }
 
-.winter-corner-right {
+.tet-corner-right {
   right: -6px;
 }
 
-.winter-corner-decor svg {
+.tet-corner-decor svg {
   width: 100%;
   height: 100%;
-  animation: winterBranchSway 6.5s ease-in-out infinite alternate;
+  animation: tetBranchSway 6.5s ease-in-out infinite alternate;
   transform-origin: top left;
 }
 
-.winter-corner-right svg {
+.tet-corner-right svg {
   transform-origin: top right;
   animation-delay: 1.8s;
 }
 
-@keyframes winterBranchSway {
+@keyframes tetBranchSway {
   0% { transform: rotate(0deg); }
-  100% { transform: rotate(2deg); }
+  100% { transform: rotate(2.2deg); }
 }
 
-/* Reduced Motion Accessibility (preserve explicit seasonal snow & lights) */
+/* Reduced Motion Accessibility (preserve explicit seasonal blossoms) */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -3207,7 +3117,7 @@ img.img-fallback {
 
 @media (max-width: 720px) {
   /* Hide non-essential desktop clutter on mobile (keep Story & FAQ accessible!) */
-  .winter-corner-decor,
+  .tet-corner-decor,
   .pillars-section,
   .floating-controls,
   .announcement-badge,
@@ -3247,17 +3157,6 @@ img.img-fallback {
 
   .navbar-inner {
     height: 54px;
-  }
-
-  .xmas-lights {
-    bottom: -8px;
-    height: 11px;
-    padding: 0 8px;
-  }
-
-  .xmas-bulb {
-    width: 6px;
-    height: 8px;
   }
 
   .section {
